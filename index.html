@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Neo Motors: электромобили и гибриды из Китая в Астане</title>
+  <meta name="description" content="Автосалон электромобилей Neo Motors в Астане: Li Auto, Zeekr, Denza в зале и под заказ из Китая. Оклейка, сервис, кредит от 10%, trade-in. Ул. Алихан Бокейхан, 27/5.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fdfdfb">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Neo Motors: автомобили нового времени">
+  <meta property="og:description" content="Li Auto, Zeekr, Denza: электромобили и гибриды из Китая в зале и под заказ. Астана, ул. Алихан Бокейхан, 27/5.">
+  <meta property="og:url" content="https://forsakenflame.github.io/neomotors-v2-demo/">
+  <meta property="og:image" content="https://forsakenflame.github.io/neomotors-v2-demo/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "AutoDealer",
+    "name": "Neo Motors.kz",
+    "description": "Автосалон электромобилей в Астане: Li Auto, Zeekr, Denza, кредит, trade-in.",
+    "url": "https://forsakenflame.github.io/neomotors-v2-demo/",
+    "image": "https://forsakenflame.github.io/neomotors-v2-demo/img/og.jpg",
+    "telephone": "+7 708 077 88 70",
+    "address": { "@type": "PostalAddress", "streetAddress": "улица Алихан Бокейхан, 27/5", "addressLocality": "Астана", "addressCountry": "KZ" },
+    "openingHoursSpecification": [
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "10:00", "closes": "19:00" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday", "Sunday"], "opens": "11:00", "closes": "18:00" }
+    ],
+    "sameAs": ["https://www.instagram.com/neo_motors.kz/", "https://2gis.kz/astana/firm/70000001095216319"]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&display=swap">
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="gate.js?v=1"></script>
+  <link rel="stylesheet" href="styles.css?v=9">
+</head>
+<body>
+  <a class="skip" href="#catalog" data-i18n="skip">Перейти к каталогу</a>
+
+  <svg width="0" height="0" class="defs" aria-hidden="true">
+    <defs>
+      <linearGradient id="silShade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".45"/>
+        <stop offset=".42" stop-color="#fff" stop-opacity=".06"/>
+        <stop offset=".5" stop-color="#000" stop-opacity=".12"/>
+        <stop offset="1" stop-color="#000" stop-opacity=".6"/>
+      </linearGradient>
+      <!-- cars:start: кроссовер-электромобиль и колесо (первый экран и примерка плёнки), собирает neomotors-v2-tools/ev_car.py -->
+      <linearGradient id="evShadeV" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".18" stop-color="#fff" stop-opacity=".08"/>
+        <stop offset=".4" stop-color="#fff" stop-opacity=".02"/><stop offset=".47" stop-color="#fff" stop-opacity=".3"/>
+        <stop offset=".53" stop-color="#000" stop-opacity=".02"/><stop offset=".72" stop-color="#000" stop-opacity=".12"/>
+        <stop offset="1" stop-color="#000" stop-opacity=".5"/>
+      </linearGradient>
+      <linearGradient id="evShadeH" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".07" stop-color="#000" stop-opacity="0"/>
+        <stop offset=".46" stop-color="#fff" stop-opacity=".08"/><stop offset=".93" stop-color="#000" stop-opacity="0"/>
+        <stop offset="1" stop-color="#000" stop-opacity=".34"/>
+      </linearGradient>
+      <linearGradient id="evGlass" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#5e6c7b"/><stop offset=".4" stop-color="#1b232c"/><stop offset="1" stop-color="#06080b"/>
+      </linearGradient>
+      <linearGradient id="evShield" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#9aa8b6"/><stop offset="1" stop-color="#26303a"/>
+      </linearGradient>
+      <linearGradient id="evLed" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#e3f3ff"/><stop offset="1" stop-color="#9fd0ff" stop-opacity=".6"/>
+      </linearGradient>
+      <radialGradient id="evGlow"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".4" stop-color="#cde9ff" stop-opacity=".5"/><stop offset="1" stop-color="#9fd0ff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="evTail" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#8a0f19"/><stop offset=".5" stop-color="#e42b38"/><stop offset="1" stop-color="#ff6d76"/>
+      </linearGradient>
+      <radialGradient id="evShadow"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".6" stop-color="#000" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      <radialGradient id="evTyre"><stop offset=".66" stop-color="#030405"/><stop offset=".74" stop-color="#22272d"/><stop offset=".86" stop-color="#121519"/><stop offset="1" stop-color="#040506"/></radialGradient>
+      <linearGradient id="evLip" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f4f7f9"/><stop offset=".5" stop-color="#8b949d"/><stop offset="1" stop-color="#3b424a"/>
+      </linearGradient>
+      <linearGradient id="evSpoke" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e9edf0"/><stop offset=".5" stop-color="#9aa3ac"/><stop offset="1" stop-color="#4a525b"/>
+      </linearGradient>
+      <radialGradient id="evDisc"><stop offset="0" stop-color="#2a3036"/><stop offset=".7" stop-color="#7a838c"/><stop offset="1" stop-color="#4a525a"/></radialGradient>
+      <linearGradient id="evCaliper" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#3ec3bf"/><stop offset="1" stop-color="#0d6f6c"/>
+      </linearGradient>
+      <clipPath id="evGlassClip"><path d="M170 70C186 54 208 40 236 31C278 27 336 27 378 28.5C400 29.5 416 36 428 45L434 50C422 56 408 61 394 63L176 70.6Z"/></clipPath>
+      <symbol id="ev-wheel" viewBox="-38 -38 76 76" overflow="visible">
+        <circle r="36" fill="url(#evTyre)"/>
+        <circle r="31.6" fill="none" stroke="#2b3138" stroke-width=".7"/>
+        <circle r="33.6" fill="none" stroke="#1a1e23" stroke-width="1.6" stroke-dasharray="2.2 3.4" opacity=".55"/>
+        <circle r="26.4" fill="url(#evLip)"/>
+        <circle r="24.6" fill="#07090b"/>
+        <circle r="17.5" fill="url(#evDisc)"/>
+        <circle r="14.2" fill="none" stroke="#1c2126" stroke-width="2.4" stroke-dasharray=".9 1.7"/>
+        <path d="M-15.6 -10.6A18.8 18.8 0 0 1 -4.2 -18.4L-3.2 -12.6A12.6 12.6 0 0 0 -10.6 -7.4Z" fill="url(#evCaliper)"/>
+        <path d="M0.92 -6.71 L-0.31 -24.42 L-6.84 -23.45 L-2.84 -6.15Z M2.84 -6.15 L6.84 -23.45 L0.31 -24.42 L-0.92 -6.71Z M6.66 -1.2 L23.13 -7.84 L20.18 -13.75 L4.97 -4.6Z M6.72 0.8 L24.41 -0.74 L23.32 -7.25 L6.1 -2.95Z M3.2 5.97 L14.61 19.57 L19.32 14.95 L5.91 3.3Z M1.32 6.64 L8.25 22.99 L14.1 19.94 L4.69 4.89Z M-4.69 4.89 L-14.1 19.94 L-8.25 22.99 L-1.32 6.64Z M-5.91 3.3 L-19.32 14.95 L-14.61 19.57 L-3.2 5.97Z M-6.1 -2.95 L-23.32 -7.25 L-24.41 -0.74 L-6.72 0.8Z M-4.97 -4.6 L-20.18 -13.75 L-23.13 -7.84 L-6.66 -1.2Z" fill="url(#evSpoke)" stroke="#0b0d10" stroke-width=".35"/>
+        <path d="M-0.61 -7.49 L-2.58 -23.37 L-4.36 -23.11 L-1.6 -7.34Z M1.6 -7.34 L4.36 -23.11 L2.58 -23.37 L0.61 -7.49Z M6.94 -2.9 L21.43 -9.68 L20.63 -11.29 L6.49 -3.79Z M7.48 -0.74 L23.33 -2.99 L23.03 -4.77 L7.31 -1.73Z M4.9 5.7 L15.83 17.39 L17.11 16.13 L5.61 5Z M3.02 6.88 L10.05 21.26 L11.65 20.43 L3.91 6.42Z M-3.91 6.42 L-11.65 20.43 L-10.05 21.26 L-3.02 6.88Z M-5.61 5 L-17.11 16.13 L-15.83 17.39 L-4.9 5.7Z M-7.31 -1.73 L-23.03 -4.77 L-23.33 -2.99 L-7.48 -0.74Z M-6.49 -3.79 L-20.63 -11.29 L-21.43 -9.68 L-6.94 -2.9Z" fill="#fff" opacity=".28"/>
+        <circle r="24.8" fill="none" stroke="#dfe5ea" stroke-width=".9"/>
+        <path d="M-22.4 -11.6A25.2 25.2 0 0 1 9.4 -23.4" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>
+        <circle r="6.4" fill="#14181c" stroke="#aab3bc" stroke-width=".6"/>
+        <circle cx="2.41" cy="-3.32" r=".9" fill="#c9d0d7"/><circle cx="3.9" cy="1.27" r=".9" fill="#c9d0d7"/><circle cx="0" cy="4.1" r=".9" fill="#c9d0d7"/><circle cx="-3.9" cy="1.27" r=".9" fill="#c9d0d7"/><circle cx="-2.41" cy="-3.32" r=".9" fill="#c9d0d7"/>
+        <circle r="2.3" fill="#7d8792"/>
+      </symbol>
+      <symbol id="car-ev" viewBox="0 0 480 170" overflow="visible">
+        <ellipse cx="238" cy="162" rx="232" ry="7.5" fill="url(#evShadow)"/>
+        <ellipse cx="104" cy="161.6" rx="34" ry="2.6" fill="#000" opacity=".6"/>
+        <ellipse cx="372" cy="161.6" rx="34" ry="2.6" fill="#000" opacity=".6"/>
+        <circle cx="104" cy="126" r="41" fill="#08090b"/>
+        <circle cx="372" cy="126" r="41" fill="#08090b"/>
+        <path d="M42 140C33 139 27 135 26 128C25 124 27 121 29 118C28 112 27 106 27 101C27 95 30 90 36 87C56 80 90 75 122 72C138 70.6 150 69.8 158 69.2C178 52 200 36 232 26C272 21 338 21 382 23C406 24 424 32 440 44L452 52C455 54 456.5 58 456 62C460.6 72 463 86 463 98C463 112 461 124 456.6 132C453.4 137.4 448 140 440 140L411.6 140A42 42 0 1 0 332.4 140L143.6 140A42 42 0 1 0 64.4 140Z" fill="var(--car, #b9c0c8)"/>
+        <path d="M42 140C33 139 27 135 26 128C25 124 27 121 29 118C28 112 27 106 27 101C27 95 30 90 36 87C56 80 90 75 122 72C138 70.6 150 69.8 158 69.2C178 52 200 36 232 26C272 21 338 21 382 23C406 24 424 32 440 44L452 52C455 54 456.5 58 456 62C460.6 72 463 86 463 98C463 112 461 124 456.6 132C453.4 137.4 448 140 440 140L411.6 140A42 42 0 1 0 332.4 140L143.6 140A42 42 0 1 0 64.4 140Z" fill="url(#evShadeV)"/>
+        <path d="M42 140C33 139 27 135 26 128C25 124 27 121 29 118C28 112 27 106 27 101C27 95 30 90 36 87C56 80 90 75 122 72C138 70.6 150 69.8 158 69.2C178 52 200 36 232 26C272 21 338 21 382 23C406 24 424 32 440 44L452 52C455 54 456.5 58 456 62C460.6 72 463 86 463 98C463 112 461 124 456.6 132C453.4 137.4 448 140 440 140L411.6 140A42 42 0 1 0 332.4 140L143.6 140A42 42 0 1 0 64.4 140Z" fill="url(#evShadeH)"/>
+        <g style="opacity: var(--gloss, 1)">
+          <path d="M66 86C150 79 300 73 452 70" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M244 24.6C280 21.8 336 21.8 380 24" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M38 88C60 81 92 76.6 124 73.6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M152 110C214 105 280 102 332 100" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M457.4 63C460.2 74 461.6 86 461.4 99C461.2 108 460 116 457.6 122" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M451 78C453.6 90 454.2 102 452.6 114" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <path d="M444 76C447.6 90 448.4 104 446 118" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="1.2"/>
+        <path d="M70 89.4C152 82.4 300 76.6 450 73.6" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="1.4"/>
+        <path d="M150 107C212 102 280 99 334 97" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="1.2"/>
+        <path d="M143.6 140L332.4 140L331 131.4C262 129.6 204 130.2 145.4 132Z" fill="#14171b"/>
+        <path d="M42 140C33 139 27 135 26 128C25.6 125 26.4 122.6 28 120.4C42 121.4 54 123.6 64 128L64.4 140Z" fill="#14171b"/>
+        <path d="M29.6 121.6C42 122.4 54 124.6 63 128.6" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width=".8"/>
+        <path d="M411.6 140L440 140C448 140 453.4 137.4 456.6 132C458.6 128.6 460 125.6 460.8 122.4C446 123.6 428 126.6 412.6 132Z" fill="#14171b"/>
+        <path d="M414 131C428 126.6 446 124 460.4 123.4" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width=".8"/>
+        <path d="M64.4 140A42 42 0 1 1 143.6 140" fill="none" stroke="#14171b" stroke-width="4.4"/>
+        <path d="M332.4 140A42 42 0 1 1 411.6 140" fill="none" stroke="#14171b" stroke-width="4.4"/>
+        <path d="M159 69.4C180 52 202 36 232 26.4L238 29.4C210 38 188 52 171 70.2Z" fill="url(#evShield)"/>
+        <path d="M170 70C186 54 208 40 236 31C278 27 336 27 378 28.5C400 29.5 416 36 428 45L434 50C422 56 408 61 394 63L176 70.6Z" fill="url(#evGlass)"/>
+        <g clip-path="url(#evGlassClip)">
+          <path d="M252 20L298 20L258 74L212 74Z" fill="#fff" opacity=".13"/>
+          <path d="M308 20L320 20L280 74L268 74Z" fill="#fff" opacity=".09"/>
+          <path d="M150 52L470 44" stroke="#fff" stroke-opacity=".08" stroke-width="10"/>
+        </g>
+        <path d="M286 27.6L290.4 27.6L293.4 67.4L289 67.6Z" fill="#05070a"/>
+        <path d="M354 27.8L368 28.2C374 38 378 50 382 63.6L368 64.2C364 51 360 39 354 27.8Z" fill="#05070a"/>
+        <path d="M170 70C186 54 208 40 236 31C278 27 336 27 378 28.5C400 29.5 416 36 428 45L434 50C422 56 408 61 394 63L176 70.6Z" fill="none" stroke="#e9eef3" stroke-opacity=".62" stroke-width="1.1" stroke-linejoin="round"/>
+        <path d="M176 70.6L394 63" fill="none" stroke="#f4f7fa" stroke-opacity=".8" stroke-width="1.3"/>
+        <path d="M174 73C170 88 166 108 165 132" fill="none" stroke="#000" stroke-opacity=".3" stroke-width=".9"/>
+        <path d="M291.6 68L293 132" fill="none" stroke="#000" stroke-opacity=".3" stroke-width=".9"/>
+        <path d="M392 65C395 80 394 94 388 103C381 112 370 118 358 122" fill="none" stroke="#000" stroke-opacity=".3" stroke-width=".9"/>
+        <rect x="228" y="86" width="24" height="3.2" rx="1.6" fill="#000" fill-opacity=".34"/>
+        <rect x="228" y="85.2" width="24" height="1.2" rx=".6" fill="#fff" fill-opacity=".5"/>
+        <rect x="324" y="83.4" width="24" height="3.2" rx="1.6" fill="#000" fill-opacity=".34"/>
+        <rect x="324" y="82.6" width="24" height="1.2" rx=".6" fill="#fff" fill-opacity=".5"/>
+        <rect x="398" y="79" width="17" height="11" rx="3.2" fill="none" stroke="#000" stroke-opacity=".3" stroke-width=".9"/>
+        <path d="M174 68C173 61 178 56.6 187 56.4L195 57C198 60 197.4 65 193.6 67.4Z" fill="var(--car, #b9c0c8)"/>
+        <path d="M174 68C173 61 178 56.6 187 56.4L195 57C198 60 197.4 65 193.6 67.4Z" fill="#0b0d10" opacity=".55"/>
+        <path d="M177 58.6C181 57.2 187 57 193 57.6" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".9" stroke-linecap="round"/>
+        <g style="opacity: var(--gloss, 1)">
+          <path d="M28.6 103C28 108.6 28.4 113.4 29.8 117" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M31 119.4C41 118.6 52 119.4 62 121.8" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1" stroke-linecap="round"/>
+          <path d="M33 89.4C30.6 92 29.4 95 29.2 98.4" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.1" stroke-linecap="round"/>
+        </g>
+        <path d="M27.4 101C33 100.4 40 100.6 46 101.4" fill="none" stroke="#000" stroke-opacity=".22" stroke-width=".9"/>
+        <path d="M28.4 95C42 89 58 85.4 80 83.4L78.6 87.6C58 89.4 43 92.4 28.8 98.4Z" fill="#0b0e12"/>
+        <path d="M29.4 95.6C43 90.4 59 86.6 79 84.6" fill="none" stroke="url(#evLed)" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="34" cy="94" rx="13" ry="4.6" fill="url(#evGlow)" opacity=".8"/>
+        <path d="M29.6 107.6C38 107 46 107.8 55 109.6L54.2 115.4C45.6 114.2 37.6 113.8 30.4 114.2Z" fill="#0b0e12"/>
+        <path d="M30.6 115.6C38 115.2 46 115.6 54 116.8" fill="none" stroke="#c9d0d7" stroke-opacity=".7" stroke-width=".8" stroke-linecap="round"/>
+        <path d="M32 109.6H52" stroke="#2a3138" stroke-width=".6"/><path d="M32 111.8H52" stroke="#2a3138" stroke-width=".6"/>
+        <path d="M404 66.6C424 66.8 444 68 459.6 70.4C460.2 71.8 460.6 73.2 460.8 74.8C444 72.8 424 71.6 404 71.4Z" fill="url(#evTail)"/>
+        <path d="M406 68.6C426 68.8 444 69.8 459.4 71.8" fill="none" stroke="#ffd2d2" stroke-opacity=".9" stroke-width=".8"/>
+        <path d="M440 45.6L451.6 52.6C454.4 54.6 455.4 57.6 455 61.4L450 58.8C446.6 53.4 444.6 50 440 45.6Z" fill="#0b0d10"/>
+      </symbol>
+      <!-- cars:end -->
+    </defs>
+  </svg>
+
+  <header class="bar" id="header">
+    <div class="container bar__in">
+      <a class="logo" href="#top" aria-label="NEO MOTORS, наверх" data-i18n-aria="logoAria">
+        <svg class="logo__mark" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40.5" fill="none" stroke="currentColor" stroke-width="5"/><path d="M35 67V31L65 69V33" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/></svg>
+        <span class="logo__word">Neo Motors</span>
+      </a>
+      <form class="find" id="navFind" role="search">
+        <label class="visually-hidden" for="navQ" data-i18n="searchLabel">Поиск по марке и модели</label>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <input id="navQ" type="search" placeholder="Li L7, Zeekr, Denza" data-i18n-ph="navQPh" autocomplete="off" enterkeyhint="search" maxlength="40">
+      </form>
+      <nav class="nav" id="nav" aria-label="Разделы" data-i18n-aria="navAria">
+        <a href="#catalog" data-i18n="navCatalog">Каталог</a>
+        <a href="#order" data-i18n="navOrder">Под заказ</a>
+        <a class="nav__more" href="#wrap" data-i18n="navWrap">Оклейка</a>
+        <a href="#credit" data-i18n="navCredit">Кредит</a>
+        <a class="nav__more" href="#sell" data-i18n="navSell">Trade-in</a>
+        <a href="#contacts" data-i18n="navContacts">Контакты</a>
+      </nav>
+      <div class="bar__end">
+        <div class="lang" role="group" aria-label="Язык / Тіл">
+          <button type="button" class="lang__btn" data-lang="kk">Қаз</button>
+          <button type="button" class="lang__btn" data-lang="ru">Рус</button>
+        </div>
+        <a class="btn btn--small wa-link bar__wa" href="#" target="_blank" rel="noopener" data-wa="general" aria-label="Написать в WhatsApp" data-i18n-aria="waAria">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.03 15.02A8.6 8.6 0 1 1 8.37 19.59L3.7 20.2Z"/><path transform="translate(7.6 7.4) scale(.37)" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" fill="currentColor" stroke="none"/></svg>
+          <span data-i18n="write">Написать</span>
+        </a>
+        <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Меню" data-i18n-aria="menu">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="container hero__grid">
+        <div class="hero__text">
+          <h1 id="heroTitle" data-i18n="heroTitle">Автомобили нового времени</h1>
+          <p class="lead" data-i18n="heroLead">Электромобили и гибриды из Китая: в зале на Бокейхана и под заказ.</p>
+          <div class="hero__btns">
+            <a class="btn btn--primary" href="#catalog" data-i18n="ctaPick">Выбрать машину</a>
+            <a class="btn" href="#order" data-i18n="ctaOrder">Заказать из Китая</a>
+          </div>
+          <a class="hero__rating" id="heroRating" href="https://2gis.kz/astana/firm/70000001095216319/tab/reviews" target="_blank" rel="noopener"><b>5,0</b><span data-i18n="heroRating">в 2ГИС, 54 оценки</span></a>
+        </div>
+        <div class="hero__side">
+          <div class="hcar" id="hcar" aria-hidden="true">
+            <svg class="hcar__svg" viewBox="0 0 480 170" overflow="visible">
+              <use href="#car-ev"/>
+              <g class="hcar__w"><use href="#ev-wheel" x="64" y="86" width="80" height="80"/></g>
+              <g class="hcar__w"><use href="#ev-wheel" x="332" y="86" width="80" height="80"/></g>
+            </svg>
+          </div>
+        <div class="stock">
+          <div class="stock__top">
+            <p class="stock__cap" data-i18n="stockCap">Сейчас в Neo Motors</p>
+            <p class="stock__n" id="stockN"></p>
+          </div>
+          <ul class="stock__rows" id="heroList">
+            <li><a class="stock__row" href="#catalog"><span class="stock__name">Li Auto L6 Pro</span><span class="stock__meta">2026, гибрид</span><span class="stock__price">20 000 000 ₸</span><span class="tag tag--in">В наличии</span></a></li>
+            <li><a class="stock__row" href="#catalog"><span class="stock__name">Li Auto L7 Pro</span><span class="stock__meta">2026, гибрид</span><span class="stock__price">24 000 000 ₸</span><span class="tag tag--in">В наличии</span></a></li>
+            <li><a class="stock__row" href="#catalog"><span class="stock__name">Li Auto L9 Ultra</span><span class="stock__meta">2026, гибрид</span><span class="stock__price">28 500 000 ₸</span><span class="tag tag--out">Под заказ</span></a></li>
+            <li><a class="stock__row" href="#catalog"><span class="stock__name">Zeekr 001</span><span class="stock__meta">2026, электро</span><span class="stock__price">18 000 000 ₸</span><span class="tag tag--in">В наличии</span></a></li>
+            <li><a class="stock__row" href="#catalog"><span class="stock__name">Denza N9</span><span class="stock__meta">2026, гибрид</span><span class="stock__price">34 000 000 ₸</span><span class="tag tag--out">Под заказ</span></a></li>
+            <li><a class="stock__row" href="#catalog"><span class="stock__name">Lexus RZ 450e</span><span class="stock__meta">2025, электро</span><span class="stock__price">22 000 000 ₸</span><span class="tag tag--in">В наличии</span></a></li>
+          </ul>
+          <a class="stock__all" href="#catalog" data-i18n="stockAll">Весь каталог с фильтрами</a>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec catalog" id="catalog" aria-labelledby="catTitle">
+      <div class="container">
+        <div class="head head--split">
+          <h2 id="catTitle" data-i18n="catTitle">Электромобили и гибриды</h2>
+          <p class="lead" data-i18n="catLead">В зале и под заказ. Нет нужного цвета или комплектации? Привезём и назовём срок до оплаты.</p>
+        </div>
+        <div class="finder" id="finder">
+          <div class="finder__top">
+            <label class="search">
+              <span class="visually-hidden" data-i18n="searchLabel">Поиск по марке и модели</span>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+              <input id="q" type="search" placeholder="Марка или модель" data-i18n-ph="searchPh" autocomplete="off" enterkeyhint="search" maxlength="40">
+            </label>
+            <button type="button" class="btn finder__open" id="filtersBtn" aria-expanded="false" aria-controls="finderRow"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span data-i18n="filters">Фильтры</span><b id="filtersN" hidden></b></button>
+            <label class="pick">
+              <span class="visually-hidden" data-i18n="brandLabel">Марка</span>
+              <select id="brand"></select>
+            </label>
+            <label class="pick">
+              <span class="visually-hidden" data-i18n="sortLabel">Сортировка</span>
+              <select id="sort">
+                <option value="new" data-i18n="sortNew">Сначала новые</option>
+                <option value="cheap" data-i18n="sortCheap">Сначала дешевле</option>
+                <option value="dear" data-i18n="sortDear">Сначала дороже</option>
+              </select>
+            </label>
+          </div>
+          <div class="finder__row" id="finderRow">
+            <div class="finder__group">
+              <p class="finder__label" id="bodyLbl" data-i18n="bodyAria">Кузов</p>
+              <div class="tiles" id="bodyChips" role="group" aria-labelledby="bodyLbl"></div>
+            </div>
+            <div class="finder__group">
+              <p class="finder__label" id="priceLbl" data-i18n="priceAria">Цена</p>
+              <div class="seg" id="priceChips" role="group" aria-labelledby="priceLbl"></div>
+            </div>
+          </div>
+        </div>
+        <div class="results">
+          <p class="found" id="found" aria-live="polite"></p>
+          <button type="button" class="link-btn" id="resetBtn" hidden data-i18n="resetShort">Сбросить</button>
+          <div class="results__tools">
+            <button type="button" class="toggle" id="evOnly" aria-pressed="false"><span data-i18n="evOnly">Только электро</span></button>
+            <button type="button" class="toggle" id="favOnly" aria-pressed="false" hidden><svg class="icon heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg><span data-i18n="favOnly">Избранное</span> <b id="favCount">0</b></button>
+          </div>
+        </div>
+        <div class="cars" id="cars"></div>
+        <div class="cars__more">
+          <button type="button" class="btn" id="more" data-i18n="more" hidden>Показать ещё</button>
+        </div>
+        <div class="pickreq" id="pickReq">
+          <div class="pickreq__text">
+            <h3 data-i18n="pickT">Не нашли нужную машину?</h3>
+            <p data-i18n="pickLead">Напишите модель, комплектацию и бюджет. Подберём в зале или привезём из Китая.</p>
+          </div>
+          <form class="pickreq__form" id="pickForm" novalidate>
+            <label class="field field--wide">
+              <span data-i18n="pWish">Какую машину ищете</span>
+              <input name="wish" autocomplete="off" required maxlength="80" placeholder="Например, Li L7 чёрный" data-i18n-ph="pWishPh">
+              <em class="field__err" data-i18n="errWish">Напишите хотя бы марку или тип машины</em>
+            </label>
+            <label class="field">
+              <span data-i18n="pBudget">Бюджет до, ₸</span>
+              <input name="budget" inputmode="numeric" maxlength="14" placeholder="25 000 000">
+            </label>
+            <label class="field">
+              <span data-i18n="pBody">Кузов</span>
+              <select name="body">
+                <option value="" data-i18n="pBodyAny">Любой</option>
+                <option value="sedan">Седан</option>
+                <option value="suv">Кроссовер</option>
+                <option value="hatch">Хэтчбек</option>
+                <option value="van">Минивэн</option>
+              </select>
+            </label>
+            <button class="btn btn--primary" type="submit" data-i18n="pickSend">Подобрать в WhatsApp</button>
+            <p class="form__ok" role="status" data-i18n="formOk" hidden>Открыли WhatsApp с вашей заявкой. Осталось нажать «Отправить».</p>
+          </form>
+        </div>
+        <p class="note" data-i18n="demoCars">Демо: цены Li Auto, Zeekr 001, Denza N9 и Lexus RZ «от», из 2ГИС салона; остальные машины, цены и наличие условные.</p>
+      </div>
+    </section>
+
+    <section class="sec ev" id="ev" aria-labelledby="evTitle">
+      <div class="container">
+        <div class="ev__grid">
+        <div class="side">
+          <h2 id="evTitle" data-i18n="evTitle">Сколько вы сэкономите на топливе</h2>
+          <p class="lead" data-i18n="evLead">Бензин против зарядки дома. Цены примерные: поставьте свои, расчёт обновится сразу.</p>
+        </div>
+          <form class="calc ev__calc" id="evCalc" onsubmit="return false">
+            <div class="calc__ins">
+              <label class="field"><span data-i18n="evFuel">Бензин, ₸ за литр</span><input id="evFuel" type="number" inputmode="numeric" min="50" max="1000" step="1" value="280"></label>
+              <label class="field"><span data-i18n="evKwh">Свет, ₸ за кВт·ч</span><input id="evKwh" type="number" inputmode="decimal" min="1" max="200" step="0.5" value="28"></label>
+            </div>
+            <div class="calc__row">
+              <label for="evKm" data-i18n="evKm">Пробег в месяц</label>
+              <output id="evKmOut"></output>
+              <input type="range" id="evKm" min="500" max="6000" step="100" value="2000">
+            </div>
+            <div class="ev__bars" aria-live="polite">
+              <div class="ev__bar"><span data-i18n="evGas">Бензиновый кроссовер, 10&nbsp;л на 100&nbsp;км</span><b id="evGasV">0 ₸</b><i><em id="evGasBar"></em></i></div>
+              <div class="ev__bar ev__bar--el"><span data-i18n="evEl">Электромобиль, 20&nbsp;кВт·ч на 100&nbsp;км</span><b id="evElV">0 ₸</b><i><em id="evElBar"></em></i></div>
+            </div>
+            <div class="calc__result">
+              <span data-i18n="evSave">Экономия за год</span>
+              <strong id="evYear">0 ₸</strong>
+              <small data-i18n="evNote">Примерный расчёт при зарядке дома. Расход зависит от модели, зимы и манеры езды.</small>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band--ink order" id="order" aria-labelledby="orderTitle">
+      <div class="container">
+        <div class="head head--split">
+          <h2 id="orderTitle" data-i18n="orderTitle">Под заказ из Китая</h2>
+          <p class="lead" data-i18n="orderLead">Нужной комплектации нет в зале? Привезём: покажем онлайн до оплаты, проверим по приезде.</p>
+        </div>
+        <ol class="steps">
+          <li><h3 data-i18n="s1">Подбор</h3><p data-i18n="s1t">Называете модель, комплектацию и цвет. Подбираем машину и показываем её онлайн.</p></li>
+          <li><h3 data-i18n="s2">Договор</h3><p data-i18n="s2t">Фиксируем цену и срок до оплаты. Можно в кредит или с вашей машиной в trade-in.</p></li>
+          <li><h3 data-i18n="s3">Дорога</h3><p data-i18n="s3t">Машина едет из Китая, менеджер на связи. Покупатели пишут, что машины приходили в срок.</p></li>
+          <li><h3 data-i18n="s4">Проверка и ключи</h3><p data-i18n="s4t">Проверяем машину, ставим SIM-карту, настраиваем и показываем все функции.</p></li>
+        </ol>
+        <div class="order__end">
+          <a class="btn btn--paper wa-link" href="#" target="_blank" rel="noopener" data-wa="order" data-i18n="orderSend">Заказать машину в WhatsApp</a>
+          <p class="order__note" data-i18n="orderNote">Срок зависит от модели и завода: точную дату менеджер назовёт до оплаты.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec revs" id="reviews" aria-labelledby="revsTitle">
+      <div class="container">
+        <div class="revs__head">
+          <h2 id="revsTitle" data-i18n="revsTitle">Что пишут покупатели</h2>
+          <a class="score" id="rating" href="https://2gis.kz/astana/firm/70000001095216319/tab/reviews" target="_blank" rel="noopener">
+            <span class="score__num">5,0</span>
+            <span class="score__body">
+              <span class="score__txt" data-i18n="ratingS">54 оценки в 2ГИС</span>
+              <span class="score__btn"><span data-i18n="revsRead">Читать все отзывы</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </span>
+          </a>
+        </div>
+        <ul class="revs__list">
+          <li class="rev"><figure><blockquote>Заказывали Li. Машина пришла в срок, проверили авто экспертом, все в идеале.</blockquote><figcaption data-i18n="rev1">Заказ Li Auto · сентябрь&nbsp;2026</figcaption></figure></li>
+          <li class="rev"><figure><blockquote>…нам ее показали онлайн, а затем через 10 дней она уже была в Астане. … качественно обклеили в матовую пленку…</blockquote><figcaption data-i18n="rev2">Заказ из Китая и оклейка · май&nbsp;2025</figcaption></figure></li>
+          <li class="rev"><figure><blockquote>Приобрели Li Xiang L7 Ultra, машину доставили даже раньше оговоренного срока…</blockquote><figcaption data-i18n="rev3">Li Auto L7 · февраль&nbsp;2025</figcaption></figure></li>
+          <li class="rev"><figure><blockquote>Больше двух лет назад купила машину у Neo Motors kz… И до сих пор сопровождают меня по вопросам моей машины…</blockquote><figcaption data-i18n="rev4">Покупательница · сентябрь&nbsp;2026</figcaption></figure></li>
+        </ul>
+        <p class="note" data-i18n="revsLead">Отрывки из отзывов в 2ГИС, слова покупателей не менялись.</p>
+      </div>
+    </section>
+
+    <section class="sec wrapc" id="wrap" aria-labelledby="wrapTitle">
+      <div class="container">
+        <div class="wrapc__grid">
+          <div class="wrapc__stage">
+            <div class="wrapc__view" id="wrapView" role="img" aria-label="Кроссовер в выбранной плёнке" data-i18n-aria="wrapCarAria"><svg class="wrapc__car" id="wrapCar" viewBox="0 0 480 170" overflow="visible" aria-hidden="true"><use class="wrapc__body" href="#car-ev"/><use href="#ev-wheel" x="64" y="86" width="80" height="80"/><use href="#ev-wheel" x="332" y="86" width="80" height="80"/></svg></div>
+            <p class="wrapc__label" id="wrapLabel" aria-live="polite"></p>
+            <p class="wrapc__hint" data-i18n="wrapDrag">Потяните машину в сторону, чтобы повернуть её</p>
+          </div>
+          <div class="wrapc__text">
+            <h2 id="wrapTitle" data-i18n="wrapTitle">Примерьте плёнку на кузов</h2>
+            <p class="lead" data-i18n="wrapLead">Бронеплёнку и матовую оклейку делают прямо при салоне. Выберите цвет:</p>
+            <div class="swatches" id="swatches" role="radiogroup" aria-label="Цвет плёнки" data-i18n-aria="wrapAria">
+              <button type="button" class="sw" role="radio" aria-checked="true" data-film="ppf" data-color="#e6eaef"><i></i><span data-i18n="fPpf">Бронеплёнка</span></button>
+              <button type="button" class="sw" role="radio" aria-checked="false" data-film="matte" data-color="#26282d"><i></i><span data-i18n="fBlack">Чёрный мат</span></button>
+              <button type="button" class="sw" role="radio" aria-checked="false" data-film="matte" data-color="#8c9197"><i></i><span data-i18n="fGrey">Серый мат</span></button>
+              <button type="button" class="sw" role="radio" aria-checked="false" data-film="gloss" data-color="#2f4d3e"><i></i><span data-i18n="fGreen">Тёмно-зелёный</span></button>
+              <button type="button" class="sw" role="radio" aria-checked="false" data-film="gloss" data-color="#5b4fc9"><i></i><span data-i18n="fViolet">Фиолетовый</span></button>
+            </div>
+            <a class="btn btn--primary wa-link" href="#" target="_blank" rel="noopener" data-wa="wrap" data-i18n="wrapSend">Узнать цену оклейки</a>
+            <p class="note" data-i18n="wrapNote">Модель для примера: цвета плёнки, сроки и цены уточняйте у менеджера.</p>
+          </div>
+        </div>
+        <div class="services" id="gift">
+          <h3 class="services__title" id="giftTitle" data-i18n="giftTitle">Что ещё сделаем при салоне</h3>
+          <ul class="rows">
+            <li><h4 data-i18n="g2">Шины и шиномонтаж</h4><p data-i18n="g2t">Подберём нужные шины и сразу поставим, шиномонтаж на месте.</p></li>
+            <li><h4 data-i18n="g3">SIM-карта и настройка</h4><p data-i18n="g3t">Ставим SIM-карту, настраиваем машину и учим ей пользоваться.</p></li>
+            <li><h4 data-i18n="g4">Сервис и зарядка</h4><p data-i18n="g4t">Ремонт электромобилей и гибридов, запчасти и аксессуары.</p></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec credit" id="credit" aria-labelledby="credTitle">
+      <div class="container">
+        <div class="credit__grid">
+        <div class="side side--end">
+          <h2 id="credTitle" data-i18n="credTitle">Посчитайте платёж до визита</h2>
+          <p class="lead" data-i18n="credLead">Взнос от 10%. Точные условия даёт банк, а мы сопровождаем до выдачи ключей.</p>
+        </div>
+          <form class="calc" id="calc" onsubmit="return false">
+            <div class="calc__row">
+              <label for="cPrice" data-i18n="cPrice">Цена авто</label>
+              <output id="cPriceOut"></output>
+              <input type="range" id="cPrice" min="5000000" max="45000000" step="10000" value="24000000">
+            </div>
+            <div class="calc__row">
+              <label for="cDown" data-i18n="cDown">Первоначальный взнос</label>
+              <output id="cDownOut"></output>
+              <input type="range" id="cDown" min="10" max="70" step="5" value="10">
+            </div>
+            <div class="calc__row">
+              <span class="calc__label" id="cTermLabel" data-i18n="cTerm">Срок</span>
+              <div class="terms" id="terms" role="radiogroup" aria-labelledby="cTermLabel"></div>
+            </div>
+            <div class="calc__result">
+              <span data-i18n="cMonthly">Платёж в месяц</span>
+              <strong id="cMonthly">0 ₸</strong>
+              <small id="cNote"></small>
+            </div>
+            <a class="btn btn--primary wa-link" href="#" target="_blank" rel="noopener" data-wa="credit" data-i18n="cSend">Отправить расчёт менеджеру</a>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec sell" id="sell" aria-labelledby="sellTitle">
+      <div class="container sell__grid">
+        <div class="sell__text">
+          <h2 id="sellTitle" data-i18n="sellTitle">Trade-in и срочный выкуп</h2>
+          <p class="lead" data-i18n="sellLead">Зачтём вашу машину в покупку новой или выкупим её. Напишите марку и год, менеджер ответит с оценкой.</p>
+          <p class="note" data-i18n="sellNote">Окончательную цену называем после осмотра машины.</p>
+        </div>
+        <form class="form" id="sellForm" novalidate>
+          <h3 class="visually-hidden" data-i18n="sellFormT">Оценить мою машину</h3>
+          <label class="field">
+            <span data-i18n="fCar">Марка и модель</span>
+            <input name="car" autocomplete="off" required placeholder="Toyota Camry" maxlength="60">
+            <em class="field__err" data-i18n="errCar">Напишите марку и модель</em>
+          </label>
+          <label class="field">
+            <span data-i18n="fYear">Год</span>
+            <input name="year" inputmode="numeric" required placeholder="2019" maxlength="4">
+            <em class="field__err" data-i18n="errYear">Год от 1990 до нынешнего</em>
+          </label>
+          <label class="field">
+            <span data-i18n="fWant">Что хотите взамен</span>
+            <input name="want" autocomplete="off" placeholder="Li L6 или «просто выкуп»" data-i18n-ph="fWantPh" maxlength="60">
+          </label>
+          <label class="field">
+            <span data-i18n="fPhone">Телефон</span>
+            <input name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+7 (7__) ___-__-__">
+            <em class="field__err" data-i18n="errPhone">Нужен номер из 11 цифр</em>
+          </label>
+          <button class="btn btn--primary" type="submit" data-i18n="sellSend">Узнать оценку в WhatsApp</button>
+          <p class="form__ok" role="status" data-i18n="formOk" hidden>Открыли WhatsApp с вашей заявкой. Осталось нажать «Отправить».</p>
+        </form>
+      </div>
+    </section>
+
+    <section class="sec faq" id="faq" aria-labelledby="faqTitle">
+      <div class="container faq__grid">
+        <div class="side">
+          <h2 id="faqTitle" data-i18n="faqTitle">Частые вопросы</h2>
+          <p class="lead" data-i18n="faqLead">Не нашли свой? Напишите, ответим в WhatsApp.</p>
+        </div>
+        <div class="faq__list">
+          <details class="faq__item">
+            <summary><span data-i18n="q1">Можно ли заряжать дома?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+            <p data-i18n="a1">Да. От обычной розетки гибрид обычно заряжается за ночь, электромобиль с большой батареей за сутки и дольше. Домашняя зарядная станция быстрее. Проводку перед установкой станции должен проверить электрик.</p>
+          </details>
+          <details class="faq__item">
+            <summary><span data-i18n="q2">Сколько машина проедет зимой?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+            <p data-i18n="a2">Меньше, чем по паспорту: в мороз батарея тратит заряд и на обогрев салона. Если зимой нужны дальние поездки, посмотрите гибриды: у них есть бензиновый мотор.</p>
+          </details>
+          <details class="faq__item">
+            <summary><span data-i18n="q3">Чем гибрид EREV отличается от электромобиля?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+            <p data-i18n="a3">Колёса всегда крутит электромотор, а бензиновый двигатель только подзаряжает батарею. По городу можно ездить на электричестве, на трассе заправляться бензином.</p>
+          </details>
+          <details class="faq__item">
+            <summary><span data-i18n="q4">Сколько ждать машину под заказ?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+            <p data-i18n="a4">Зависит от модели и комплектации. Точный срок назовём до оплаты.</p>
+          </details>
+          <details class="faq__item">
+            <summary><span data-i18n="q5">Можно отдать свою машину в зачёт?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+            <p data-i18n="a5">Да, возьмём её в trade-in или выкупим. Заполните короткую форму выше, и менеджер назовёт предварительную цену.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band--paper contacts" id="contacts" aria-labelledby="contTitle">
+      <div class="container contacts__grid">
+        <div class="contacts__main">
+          <h2 id="contTitle" data-i18n="contTitle">Приезжайте посмотреть вживую</h2>
+          <dl class="info">
+            <div><dt data-i18n="addrT">Адрес</dt><dd data-i18n="addr">Астана, ул. Алихан Бокейхан, 27/5</dd></div>
+            <div><dt data-i18n="hoursT">Часы</dt><dd data-i18n="hours">Будни с 10:00 до 19:00, выходные с 11:00 до 18:00</dd></div>
+            <div id="phoneRow" hidden><dt data-i18n="phoneT">Телефон</dt><dd><a class="phone-link" id="phoneLink" href="#"></a></dd></div>
+          </dl>
+          <div class="contacts__btns">
+            <a class="btn btn--primary wa-link" href="#" target="_blank" rel="noopener" data-wa="general" data-i18n="ctaWa">Написать в WhatsApp</a>
+            <a class="btn" id="gisRoute" href="https://2gis.kz/astana/firm/70000001095216319" target="_blank" rel="noopener" data-i18n="route">Маршрут в 2ГИС</a>
+          </div>
+        </div>
+        <div class="map">
+          <iframe id="mapFrame" title="Карта: Neo Motors" loading="lazy" tabindex="-1"></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="container">
+      <p class="foot__line" data-i18n="footLine">Электромобили, которые можно потрогать: Бокейхана, 27/5, каждый день.</p>
+      <nav class="foot__links" aria-label="Ссылки" data-i18n-aria="footAria">
+        <a href="#catalog" data-i18n="navCatalog">Каталог</a>
+        <a href="#order" data-i18n="navOrder">Под заказ</a>
+        <a href="#wrap" data-i18n="navWrap">Оклейка</a>
+        <a href="#credit" data-i18n="navCredit">Кредит</a>
+        <a href="#sell" data-i18n="navSell">Trade-in</a>
+        <a href="#contacts" data-i18n="navContacts">Контакты</a>
+        <a href="https://www.instagram.com/neo_motors.kz/" target="_blank" rel="noopener">Instagram @neo_motors.kz</a>
+        <a href="https://2gis.kz/astana/firm/70000001095216319/tab/reviews" target="_blank" rel="noopener" data-i18n="revsAll">Отзывы в 2ГИС</a>
+      </nav>
+      <div class="foot__small">
+        <p>© Neo Motors, Астана</p>
+        <p data-i18n="footDemo">Демо-версия сайта. Машины и цены условные.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal__back" data-close></div>
+    <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+      <button type="button" class="modal__x" data-close aria-label="Закрыть" data-i18n-aria="close">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <div class="modal__pic gal" id="mPic">
+        <div class="gal__track" id="galTrack"></div>
+        <button type="button" class="gal__btn gal__btn--prev" id="galPrev" aria-label="Предыдущее фото" data-i18n-aria="prevPhoto"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+        <button type="button" class="gal__btn gal__btn--next" id="galNext" aria-label="Следующее фото" data-i18n-aria="nextPhoto"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div class="gal__dots" id="galDots" aria-hidden="true"></div>
+        <button type="button" class="gal__full" id="galFull" aria-label="Открыть фото на весь экран" data-i18n-aria="fullPhoto" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg></button>
+      </div>
+      <div class="modal__body">
+        <p class="modal__tag" id="galTag"></p>
+        <h3 class="modal__title" id="mTitle"></h3>
+        <p class="modal__price" id="mPrice"></p>
+        <p class="modal__month" id="mMonth"></p>
+        <dl class="specs" id="mSpecs"></dl>
+        <p class="note specs__note" id="mSpecNote" data-i18n="specNote" hidden>Запас хода, батарея и разгон по паспорту. В мороз и на трассе запас меньше. Комплектацию уточните у менеджера.</p>
+        <div class="modal__btns">
+          <a class="btn btn--primary wa-link" id="mWa" href="#" target="_blank" rel="noopener" data-i18n="mAsk">Узнать в WhatsApp</a>
+          <button type="button" class="btn" id="mCalc" data-i18n="mCalc">Рассчитать кредит</button>
+        </div>
+        <div class="modal__mini">
+          <button type="button" class="mini" id="mFav" aria-pressed="false"><svg class="icon heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg><span id="mFavText"></span></button>
+          <button type="button" class="mini" id="mCmp" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13m0 0-3.5-3.5M17 8l-3.5 3.5M20 16H7m0 0 3.5-3.5M7 16l3.5 3.5"/></svg><span id="mCmpText"></span></button>
+          <button type="button" class="mini" id="mShare"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="17" cy="5.5" r="2.5"/><circle cx="7" cy="12" r="2.5"/><circle cx="17" cy="18.5" r="2.5"/><path d="m9.2 10.8 5.6-3.6M9.2 13.2l5.6 3.6"/></svg><span id="mShareText"></span></button>
+        </div>
+        <input class="share-field" id="mShareField" type="text" readonly aria-label="Ссылка на машину" data-i18n-aria="linkAria" hidden>
+      </div>
+    </div>
+  </div>
+
+  <div class="mbar" id="mbar">
+    <a class="btn" id="callBtn" href="#">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.4 4-2 1.3a11 11 0 0 0 6.6 6.6l1.3-2 4 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z"/></svg>
+      <span data-i18n="call">Позвонить</span>
+    </a>
+    <a class="btn btn--primary wa-link" href="#" target="_blank" rel="noopener" data-wa="general">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.03 15.02A8.6 8.6 0 1 1 8.37 19.59L3.7 20.2Z"/><path transform="translate(7.6 7.4) scale(.37)" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" fill="currentColor" stroke="none"/></svg>
+      <span>WhatsApp</span>
+    </a>
+  </div>
+
+  <div class="cmpbar" id="cmpbar">
+    <span class="cmpbar__txt" id="cmpTxt" aria-live="polite"></span>
+    <button type="button" class="btn btn--small btn--paper" id="cmpOpen" data-i18n="cmpOpen">Сравнить</button>
+    <button type="button" class="cmpbar__x" id="cmpClear" aria-label="Очистить сравнение" data-i18n-aria="cmpClear"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="modal cmp" id="cmp" hidden>
+    <div class="modal__back" data-cclose></div>
+    <div class="modal__box cmp__box" role="dialog" aria-modal="true" aria-labelledby="cmpTitle">
+      <button type="button" class="modal__x" data-cclose aria-label="Закрыть" data-i18n-aria="close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <h3 class="cmp__title" id="cmpTitle" data-i18n="cmpTitle">Сравнение</h3>
+      <p class="cmp__hint" data-i18n="cmpBest">Бирюзовым отмечено лучшее значение</p>
+      <div class="cmp__scroll"><table class="cmp__table" id="cmpTable"></table></div>
+    </div>
+  </div>
+
+  <div class="lb" id="lb" tabindex="-1" hidden role="dialog" aria-modal="true" aria-label="Фото на весь экран" data-i18n-aria="lbAria">
+    <div class="lb__stage" id="lbStage"><img class="lb__img" id="lbImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" referrerpolicy="no-referrer"></div>
+    <p class="lb__top"><span id="lbName"></span><span class="lb__count" id="lbCount"></span></p>
+    <button type="button" class="lb__btn lb__btn--prev" id="lbPrev" aria-label="Предыдущее фото" data-i18n-aria="prevPhoto"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+    <button type="button" class="lb__btn lb__btn--next" id="lbNext" aria-label="Следующее фото" data-i18n-aria="nextPhoto"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+    <button type="button" class="lb__x" id="lbX" aria-label="Закрыть" data-i18n-aria="close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <script src="data.js?v=2" defer></script>
+  <script src="i18n.js?v=5" defer></script>
+  <script src="script.js?v=9" defer></script>
+</body>
+</html>

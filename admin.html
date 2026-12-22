@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Каталог салона — Neo Motors</title>
+  <meta name="description" content="Админка салона Neo Motors: добавить, изменить и удалить машины на сайте.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#fdfdfb">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Админка в теме сайта (Ink): светлая бумага, чёрный текст, бирюзовый = главное действие и «в наличии» */
+    :root {
+      color-scheme: light;
+      --bg: oklch(99.5% 0.003 100); --surface: oklch(99.5% 0.003 100); --surface-2: oklch(97% 0.004 100); --surface-3: oklch(94% 0.006 100);
+      --line: oklch(89% 0.004 100); --line-2: oklch(72% 0.004 100);
+      --ink: oklch(16% 0 0); --ink-soft: oklch(44% 0 0); --ink-2: oklch(28% 0 0);
+      --accent: oklch(50% 0.095 188); --accent-ink: oklch(99.5% 0.003 100); --accent-soft: oklch(93% 0.05 190); --accent-soft-ink: oklch(27% 0.045 190);
+      --ok: oklch(50% 0.095 188); --warn: oklch(55% 0.12 250); --danger: oklch(52% 0.19 27);
+      --info-bg: oklch(96% 0.025 240); --info-line: oklch(85% 0.05 240); --info-ink: oklch(32% 0.06 250);
+      --bad-bg: oklch(96% 0.03 27); --bad-line: oklch(85% 0.07 27); --bad-ink: oklch(40% 0.15 27);
+      --scrim: oklch(16% 0 0 / 0.45); --knob: oklch(99.5% 0.003 100);
+      --r: 12px; --r-control: 10px;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --font: 'Onest', system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { background: var(--bg); overflow-x: clip; }
+    body { margin: 0; color: var(--ink); font: 400 16px/1.55 var(--font); min-height: 100svh; background: var(--bg); overflow-x: clip; }
+    ::selection { background: var(--accent-soft); color: var(--accent-soft-ink); }
+    [hidden] { display: none !important; }
+    button, input, select { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    .wrap { width: min(620px, 100%); margin: 0 auto; padding: 0 18px calc(120px + env(safe-area-inset-bottom)); }
+    .top { display: flex; align-items: center; gap: 10px; padding: 18px 0 14px; border-bottom: 1px solid var(--line); }
+    .top svg { width: 30px; height: 30px; flex: none; }
+    .top__word { font-weight: 700; font-size: 18px; letter-spacing: -.02em; }
+    .top__out { margin-left: auto; background: none; border: 0; color: var(--ink-soft); font-size: 15px; min-height: 44px; padding: 0 4px; cursor: pointer; }
+    h1 { font-size: clamp(30px, 7vw, 40px); line-height: 1.05; letter-spacing: -.035em; margin: 22px 0 6px; font-weight: 700; text-wrap: balance; }
+    .lead { color: var(--ink-soft); margin: 0 0 22px; text-wrap: pretty; }
+    .back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 6px; background: none; border: 0; padding: 0; color: var(--ink-soft); cursor: pointer; font-size: 15px; }
+    .back svg { width: 18px; height: 18px; }
+
+    .demo, .note { border: 1px solid var(--info-line); background: var(--info-bg); color: var(--info-ink);
+      border-radius: var(--r-control); padding: 12px 14px; font-size: 14px; margin: 14px 0 18px; }
+
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; margin-bottom: 14px; }
+    .card__t { font-size: 17px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); margin: 0 0 14px; }
+
+    .f { display: block; margin-bottom: 14px; }
+    .f:last-child { margin-bottom: 0; }
+    .f__l { display: block; font-size: 14px; color: var(--ink-2); margin-bottom: 6px; }
+    .f__l i { font-style: normal; color: var(--danger); }
+    .f__h { display: block; font-size: 13px; color: var(--ink-soft); margin-top: 6px; text-wrap: pretty; }
+    .in { width: 100%; height: 52px; border-radius: var(--r-control); border: 1px solid var(--line-2); background: var(--surface);
+      padding: 0 14px; font-size: 17px; outline: none; transition: border-color .15s, box-shadow .15s; caret-color: var(--accent); }
+    .in::placeholder { color: var(--ink-soft); opacity: .8; }
+    .in:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .in:focus-visible { outline: none; }
+    .f.is-bad .in { border-color: var(--danger); }
+    .f__err { display: none; color: var(--danger); font-size: 13px; margin-top: 6px; }
+    .f.is-bad .f__err { display: block; }
+    .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+    .cur { position: relative; display: block; }
+    .cur .in { padding-right: 38px; font-variant-numeric: tabular-nums; }
+    .cur::after { content: '₸'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--ink-soft); pointer-events: none; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; }
+    .chips legend { padding: 0; }
+    .chips.f { margin-bottom: 20px; }
+    .chip { position: relative; }
+    .chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .chip span { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 15px; border-radius: 999px;
+      border: 1px solid var(--line-2); background: var(--surface); font-size: 15px; transition: background-color .15s, border-color .15s, color .15s; }
+    .chip input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--accent-ink); font-weight: 600; }
+    .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .chip i { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 1px var(--line-2) inset; }
+    .chips--st .chip input[value="в наличии"]:checked + span { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-soft-ink); }
+    .chips--st .chip input[value="под заказ"]:checked + span { background: var(--surface); border-color: var(--ink); color: var(--ink); }
+    .chips--st .chip input[value="бронь"]:checked + span { background: var(--info-bg); border-color: var(--warn); color: var(--info-ink); }
+    .chips--st .chip input[value="продано"]:checked + span { background: var(--surface-3); border-color: var(--line-2); color: var(--ink-soft); }
+
+    .sw { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 52px; cursor: pointer; }
+    .sw input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .sw__t b { display: block; font-weight: 600; }
+    .sw__t small { color: var(--ink-soft); font-size: 13px; }
+    .sw__k { flex: none; width: 52px; height: 32px; border-radius: 99px; background: var(--line-2); position: relative; transition: background-color .2s var(--ease); }
+    .sw__k::after { content: ''; position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: var(--knob); transition: transform .25s var(--ease); box-shadow: 0 1px 3px var(--scrim); }
+    .sw input:checked + .sw__k { background: var(--ok); }
+    .sw input:checked + .sw__k::after { transform: translateX(20px); }
+    .sw input:focus-visible + .sw__k { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    .photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .ph { position: relative; aspect-ratio: 4 / 3; border-radius: var(--r-control); overflow: hidden; background: var(--surface-2); border: 0; padding: 0; cursor: pointer; }
+    .ph img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .3s; }
+    .ph.is-busy img { opacity: .35; }
+    .ph.is-busy::after { content: ''; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px; border-radius: 50%;
+      border: 2px solid var(--line-2); border-top-color: var(--ink); animation: spin .8s linear infinite; }
+    .ph__main { position: absolute; left: 6px; top: 6px; font-size: 12px; font-weight: 600; background: var(--ink); color: var(--accent-ink); border-radius: 6px; padding: 2px 7px; }
+    .ph__x { position: absolute; right: 0; top: 0; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; }
+    .ph__x::before { content: ''; position: absolute; right: 6px; top: 6px; width: 26px; height: 26px; border-radius: 50%; background: oklch(16% 0 0 / .72); }
+    .ph__x svg { position: absolute; right: 13px; top: 13px; width: 12px; height: 12px; }
+    .add { aspect-ratio: 4 / 3; border-radius: var(--r-control); border: 1.5px dashed var(--line-2); background: var(--surface-2);
+      color: var(--ink); display: grid; place-content: center; justify-items: center; gap: 4px; font-size: 14px; font-weight: 600; cursor: pointer; position: relative; }
+    .add svg { width: 26px; height: 26px; }
+    .add input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+    .add:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .hint { color: var(--ink-soft); font-size: 13px; margin: 10px 0 0; }
+    .ph-first { grid-column: 1 / -1; aspect-ratio: auto; min-height: 150px; }
+
+    /* список машин */
+    .tools { display: flex; gap: 8px; margin-bottom: 12px; }
+    .search { position: relative; flex: 1; }
+    .search .in { padding-left: 42px; }
+    .search svg { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--ink-soft); pointer-events: none; }
+    .icbtn { flex: none; width: 52px; height: 52px; border-radius: var(--r-control); border: 1px solid var(--line-2); background: var(--surface); display: grid; place-items: center; cursor: pointer; color: var(--ink); }
+    .icbtn svg { width: 20px; height: 20px; }
+    .icbtn.is-spin svg { animation: spin .8s linear infinite; }
+    .filters { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -18px 14px; padding: 0 18px; }
+    .filters::-webkit-scrollbar { display: none; }
+    .filters .chip span { white-space: nowrap; }
+    .filters .chip b { font-weight: 500; opacity: .65; font-variant-numeric: tabular-nums; }
+    .list { display: grid; gap: 10px; }
+    .it { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: center; width: 100%; text-align: left; padding: 10px; border-radius: var(--r);
+      border: 1px solid var(--line); background: var(--surface); cursor: pointer; transition: border-color .15s, background-color .15s, transform .12s var(--ease); }
+    .it:active { transform: scale(.985); }
+    .it__pic { width: 96px; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: var(--surface-2); display: grid; place-items: center; color: var(--line-2); }
+    .it__pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .it__pic svg { width: 56px; height: 56px; }
+    .it__name { display: block; font-weight: 700; font-size: 16px; line-height: 1.25; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .it__meta { display: block; color: var(--ink-soft); font-size: 13px; margin-top: 2px; }
+    .it__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-top: 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .it__price s { color: var(--ink-soft); font-weight: 400; font-size: 13px; }
+    .tag { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 9px; border: 1px solid transparent; }
+    .tag--order { background: var(--surface); border-color: var(--line-2); color: var(--ink); }
+    .tag--hold { background: var(--info-bg); color: var(--info-ink); }
+    .tag--sold { background: var(--surface-3); color: var(--ink-soft); }
+    .tag--hid { background: var(--bad-bg); color: var(--bad-ink); }
+    .it.is-dim .it__pic img { opacity: .5; }
+    /* компьютер: карточки сеткой 2–3 в ряд, фото сверху */
+    @media (min-width: 860px) {
+      .wrap.is-wide { width: min(1180px, 100%); padding-left: 32px; padding-right: 32px; }
+      .is-wide .filters { margin: 0 0 18px; padding: 0; }
+      .is-wide .list { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+      .is-wide .it { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 0; padding: 0; overflow: hidden; border-radius: var(--r); }
+      .is-wide .it__pic { width: 100%; aspect-ratio: 16 / 10; border-radius: 0; }
+      .is-wide .it__pic svg { width: 84px; height: 84px; }
+      .is-wide .it__txt { padding: 14px 16px 16px; min-width: 0; }
+      .is-wide .it__name { font-size: 18px; }
+      .is-wide .skel { height: auto; aspect-ratio: 300 / 270; }
+      .is-wide .empty { grid-column: 1 / -1; }
+    }
+    .it__txt { min-width: 0; }
+    .empty { text-align: center; color: var(--ink-soft); padding: 40px 10px; }
+    .skel { height: 94px; border-radius: var(--r); background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface-3) 50%, var(--surface-2) 100%); background-size: 200% 100%; animation: sk 1.2s linear infinite; }
+    @keyframes sk { to { background-position: -200% 0; } }
+
+    .danger { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; border-radius: var(--r-control); margin-top: 6px;
+      border: 1px solid var(--bad-line); background: transparent; color: var(--danger); font-size: 16px; font-weight: 600; cursor: pointer; transition: background-color .15s; }
+    .danger svg { width: 18px; height: 18px; }
+
+    .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+      background: oklch(99.5% 0.003 100 / .94); border-top: 1px solid var(--line); z-index: 5;
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    .bar__in { width: min(584px, 100%); margin: 0 auto; }
+    .msg { color: var(--bad-ink); font-size: 14px; line-height: 1.45; margin: 0 0 10px; padding: 10px 14px; text-align: center; text-wrap: pretty;
+      background: var(--bad-bg); border: 1px solid var(--bad-line); border-radius: var(--r-control); }
+    .btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; border-radius: var(--r-control); border: 0;
+      background: var(--ink); color: var(--accent-ink); font-size: 17px; font-weight: 600; cursor: pointer; text-decoration: none;
+      transition: transform .12s var(--ease), background-color .15s, opacity .2s; }
+    .btn svg { width: 20px; height: 20px; }
+    .btn:active { transform: scale(.97); }
+    .btn:disabled { opacity: .55; cursor: default; }
+    .btn--ghost { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line-2); }
+    .btn--red { background: var(--danger); color: var(--accent-ink); }
+    @media (hover: hover) {
+      .btn:hover:not(:disabled) { background: var(--ink-2); }
+      .btn--ghost:hover:not(:disabled) { background: var(--surface-3); }
+      .btn--red:hover:not(:disabled) { background: oklch(46% 0.18 27); }
+      .chip:hover span { border-color: var(--ink); }
+      .add:hover { background: var(--surface-3); }
+      .top__out:hover, .back:hover { color: var(--ink); }
+      .it:hover { border-color: var(--ink); }
+      .icbtn:hover { border-color: var(--ink); }
+      .danger:hover { background: var(--bad-bg); }
+    }
+
+    .prog, .dlg { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 24px; background: var(--scrim);
+      opacity: 0; transition: opacity .25s var(--ease); }
+    .prog { background: oklch(99.5% 0.003 100 / .92); }
+    .prog.is-on, .dlg.is-on { opacity: 1; }
+    .prog__box { width: min(360px, 100%); text-align: center; }
+    .prog__t { font-size: 18px; font-weight: 700; margin: 0 0 16px; }
+    .prog__track { height: 6px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+    .prog__fill { height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform .4s var(--ease); }
+    .prog__s { color: var(--ink-soft); font-size: 14px; margin: 12px 0 0; }
+    .dlg__box { width: min(400px, 100%); background: var(--surface); border-radius: var(--r); padding: 24px 20px 20px;
+      box-shadow: 0 20px 40px oklch(20% 0 0 / 0.16); transform: translateY(10px) scale(.97); transition: transform .3s var(--ease); }
+    .dlg.is-on .dlg__box { transform: none; }
+    .dlg__t { font-size: 21px; font-weight: 700; margin: 0 0 8px; letter-spacing: -.02em; }
+    .dlg__s { color: var(--ink-soft); margin: 0 0 20px; font-size: 15px; text-wrap: pretty; }
+    .dlg .btn + .btn { margin-top: 10px; }
+
+    .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 20; width: max-content; max-width: calc(100% - 36px);
+      padding: 12px 18px; border-radius: var(--r-control); background: var(--ink); color: var(--accent-ink); font-size: 15px; text-align: center;
+      transform: translate(-50%, 12px); opacity: 0; transition: transform .35s var(--ease), opacity .3s var(--ease); pointer-events: none; }
+    .toast.is-on { transform: translate(-50%, 0); opacity: 1; }
+
+    .login .btn { margin-top: 6px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .view { animation: rise .45s var(--ease) both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+    @media (prefers-reduced-motion: reduce) {
+      .view { animation: fade .3s both; }
+      @keyframes fade { from { opacity: 0; } }
+      .toast { transform: translate(-50%, 0); }
+      .skel, .icbtn.is-spin svg { animation: none; }
+    }
+    @media (max-width: 360px) {
+      .wrap { padding-left: 14px; padding-right: 14px; }
+      .filters { margin-left: -14px; margin-right: -14px; padding: 0 14px; }
+      .card { padding: 14px; }
+      .chip span { padding: 0 12px; font-size: 14px; }
+      .it { grid-template-columns: 80px minmax(0, 1fr); gap: 10px; }
+      .it__pic { width: 80px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40.5" fill="none" stroke="currentColor" stroke-width="5"/><path d="M35 67V31L65 69V33" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/></svg>
+      <span class="top__word">Neo Motors</span>
+      <button class="top__out" id="logout" type="button" hidden>Выйти</button>
+    </header>
+
+    <p class="demo" id="demo" hidden><b>Демо-режим.</b> Страница не подключена к таблице салона: можно всё попробовать, но изменения никуда не сохранятся.</p>
+
+    <!-- Вход по кодовому слову -->
+    <section class="view login" id="vLogin" hidden>
+      <h1>Каталог салона</h1>
+      <p class="lead">Страница для сотрудников. Введите кодовое слово — телефон его запомнит.</p>
+      <form id="loginForm" novalidate>
+        <label class="f" id="fKey">
+          <span class="f__l">Кодовое слово</span>
+          <input class="in" id="key" type="password" autocomplete="current-password" autocapitalize="off" required>
+          <span class="f__err" id="keyErr">Неверное слово</span>
+        </label>
+        <button class="btn" type="submit" id="loginBtn">Войти</button>
+      </form>
+    </section>
+
+    <!-- Список машин -->
+    <section class="view" id="vList" hidden>
+      <h1>Машины</h1>
+      <p class="lead" id="listLead">Нажмите на машину, чтобы изменить цену, фото, статус или удалить её.</p>
+      <p class="note" id="oldScript" hidden>Скрипт в Google Таблице старой версии: добавлять машины можно, а список и правка заработают после обновления скрипта.</p>
+      <div class="tools">
+        <label class="search"><span class="f__l" hidden>Поиск</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input class="in" id="q" type="search" placeholder="Марка, модель или год" aria-label="Поиск по машинам" autocomplete="off">
+        </label>
+        <button class="icbtn" id="reload" type="button" aria-label="Обновить список"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
+      </div>
+      <div class="filters" id="filters" role="radiogroup" aria-label="Показать"></div>
+      <div class="list" id="list" aria-live="polite"></div>
+    </section>
+
+    <!-- Форма: новая машина или правка -->
+    <form class="view" id="vForm" novalidate hidden>
+      <button class="back" type="button" id="toList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>К списку</button>
+      <h1 id="formT">Новая машина</h1>
+      <p class="lead" id="formLead">Заполните и нажмите «Сохранить». Через 5 минут машина появится на сайте.</p>
+
+      <div class="card" id="cardState" hidden>
+        <p class="card__t">На сайте</p>
+        <fieldset class="f chips chips--st" data-chips="status"><legend class="f__l">Статус</legend></fieldset>
+        <label class="sw">
+          <span class="sw__t"><b>Показывать на сайте</b><small>Выключите, чтобы спрятать машину, не удаляя её</small></span>
+          <input type="checkbox" name="show" checked><span class="sw__k" aria-hidden="true"></span>
+        </label>
+      </div>
+
+      <div class="card">
+        <p class="card__t">Фото</p>
+        <div class="photos" id="photos"></div>
+        <p class="hint" id="phHint" hidden>Первое фото — на карточке в каталоге. Нажмите на фото, чтобы сделать его первым.</p>
+      </div>
+
+      <div class="card">
+        <p class="card__t">Машина</p>
+        <label class="f" data-f="brand">
+          <span class="f__l">Марка <i>*</i></span>
+          <input class="in" name="brand" list="brands" placeholder="Toyota" autocomplete="off" autocapitalize="words" enterkeyhint="next">
+          <span class="f__err">Впишите марку</span>
+        </label>
+        <label class="f" data-f="model">
+          <span class="f__l">Модель <i>*</i></span>
+          <input class="in" name="model" placeholder="Camry" autocomplete="off" autocapitalize="words" enterkeyhint="next">
+          <span class="f__err">Впишите модель</span>
+        </label>
+        <div class="row2">
+          <label class="f" data-f="year">
+            <span class="f__l">Год <i>*</i></span>
+            <input class="in" name="year" inputmode="numeric" maxlength="4" placeholder="2021" enterkeyhint="next">
+            <span class="f__err">Год, например 2021</span>
+          </label>
+          <label class="f" data-f="km">
+            <span class="f__l">Пробег, км</span>
+            <input class="in" name="km" inputmode="numeric" placeholder="0 = новая" enterkeyhint="next">
+            <span class="f__err">Только цифры</span>
+          </label>
+        </div>
+        <label class="f" data-f="price">
+          <span class="f__l">Цена <i>*</i></span>
+          <span class="cur"><input class="in" name="price" inputmode="numeric" placeholder="12 900 000" enterkeyhint="next"></span>
+          <span class="f__err">Впишите цену</span>
+        </label>
+        <label class="f" data-f="oldPrice">
+          <span class="f__l">Старая цена</span>
+          <span class="cur"><input class="in" name="oldPrice" inputmode="numeric" placeholder="Пусто — цена не снижалась" enterkeyhint="done"></span>
+          <span class="f__h">Снизили цену? Впишите прежнюю — на сайте появится метка «Цена снижена» и зачёркнутая старая цена.</span>
+          <span class="f__err">Старая цена должна быть больше новой</span>
+        </label>
+      </div>
+
+      <div class="card">
+        <p class="card__t">Подробнее</p>
+        <fieldset class="f chips" data-chips="body"><legend class="f__l">Кузов</legend></fieldset>
+        <fieldset class="f chips" data-chips="color"><legend class="f__l">Цвет</legend></fieldset>
+        <label class="f">
+          <span class="f__l">Двигатель</span>
+          <input class="in" name="engine" placeholder="2.5 бензин" autocomplete="off">
+        </label>
+        <fieldset class="f chips" data-chips="gear"><legend class="f__l">Коробка</legend></fieldset>
+        <fieldset class="f chips" data-chips="drive"><legend class="f__l">Привод</legend></fieldset>
+      </div>
+
+      <div class="card">
+        <p class="card__t">Батарея и запас хода</p>
+        <label class="f">
+          <span class="f__l">Запас хода на батарее, км</span>
+          <input class="in" name="range" placeholder="710" autocomplete="off" enterkeyhint="next">
+          <span class="f__h">Из паспорта машины. Если там цикл WLTP, допишите: 440 WLTP. Не знаете цифру — оставьте пустым, на сайте строки не будет.</span>
+        </label>
+        <label class="f">
+          <span class="f__l">Общий запас хода, км</span>
+          <input class="in" name="total" inputmode="numeric" placeholder="Только для гибридов: 1390" autocomplete="off" enterkeyhint="next">
+        </label>
+        <label class="f">
+          <span class="f__l">Батарея, кВт·ч</span>
+          <input class="in" name="battery" inputmode="decimal" placeholder="95" autocomplete="off" enterkeyhint="next">
+        </label>
+        <label class="f">
+          <span class="f__l">Разгон до 100 км/ч, секунд</span>
+          <input class="in" name="accel" inputmode="decimal" placeholder="5,4" autocomplete="off" enterkeyhint="done">
+        </label>
+      </div>
+
+      <button class="danger" type="button" id="del" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>Удалить машину</button>
+    </form>
+  </div>
+
+  <div class="bar" id="bar" hidden>
+    <div class="bar__in">
+      <p class="msg" id="msg" role="alert" hidden></p>
+      <button class="btn" type="submit" form="vForm" id="save">Сохранить</button>
+      <button class="btn" type="button" id="addNew" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Добавить машину</button>
+    </div>
+  </div>
+
+  <div class="prog" id="prog" hidden role="status" aria-live="polite">
+    <div class="prog__box">
+      <p class="prog__t" id="progT">Сохраняем…</p>
+      <div class="prog__track"><div class="prog__fill" id="progFill"></div></div>
+      <p class="prog__s">Не закрывайте страницу</p>
+    </div>
+  </div>
+
+  <div class="dlg" id="dlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlgT" aria-describedby="dlgS">
+    <div class="dlg__box">
+      <p class="dlg__t" id="dlgT">Удалить машину?</p>
+      <p class="dlg__s" id="dlgS"></p>
+      <button class="btn btn--red" type="button" id="dlgYes">Удалить</button>
+      <button class="btn btn--ghost" type="button" id="dlgNo">Отмена</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <datalist id="brands"></datalist>
+
+  <script src="data.js?v=2"></script>
+  <script>
+  (() => {
+    'use strict';
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const CFG = window.RA_CONFIG || {};
+    // Адрес скрипта Google. На своём компьютере можно подставить тестовый: admin.html?api=http://localhost:…
+    const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    const API = (local && new URLSearchParams(location.search).get('api')) || CFG.addUrl || '';
+    const DEMO = !API;
+    const KEY_LS = 'nm:addKey', DRAFT_LS = 'nm:addDraft';
+    const MAX_PHOTOS = 15, SIDE = 1600;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                 set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+                 del: (k) => { try { localStorage.removeItem(k); } catch (e) {} } };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const digits = (s) => String(s ?? '').replace(/\D/g, '');
+    const group = (s) => digits(s).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+    const low = (s) => String(s ?? '').toLowerCase().replace(/ё/g, 'е').trim();
+
+    // ---------- Варианты для кнопок (как в таблице салона) ----------
+    const OPTS = {
+      status: ['в наличии', 'под заказ', 'бронь', 'продано'],
+      body: ['седан', 'кроссовер', 'внедорожник', 'хэтчбек', 'универсал', 'минивэн'],
+      color: [['белый', '#e6eaef'], ['чёрный', '#2a2f36'], ['серый', '#7f8994'], ['серебристый', '#bcc5cf'], ['синий', '#2f6fc4'],
+              ['красный', '#c8353a'], ['бежевый', '#c9b28e'], ['коричневый', '#6b4a36'], ['зелёный', '#2f7a55']],
+      gear: ['автомат', 'механика', 'робот', 'вариатор'],
+      drive: ['передний', 'задний', 'полный']
+    };
+    const chipHTML = (name, v, hex, extra) => `<label class="chip"${extra ? ' data-extra' : ''}><input type="radio" name="${name}" value="${esc(v)}"><span>${hex ? `<i style="background:${hex}"></i>` : ''}${esc(v[0].toUpperCase() + v.slice(1))}</span></label>`;
+    $$('[data-chips]').forEach((fs) => {
+      const name = fs.dataset.chips;
+      fs.insertAdjacentHTML('beforeend', OPTS[name].map((o) => { const [v, hex] = Array.isArray(o) ? o : [o]; return chipHTML(name, v, hex); }).join(''));
+    });
+    // Повторное нажатие на выбранную кнопку снимает выбор (кроме статуса — он нужен всегда)
+    document.addEventListener('click', (e) => {
+      const inp = e.target.closest('.chip')?.querySelector('input');
+      if (!inp || e.target !== inp || !inp.closest('[data-chips]')) return;
+      if (inp.name !== 'status' && inp.dataset.was === '1') { inp.checked = false; inp.dataset.was = ''; saveDraft(); return; }
+      $$(`input[name="${inp.name}"]`).forEach((x) => { x.dataset.was = ''; });
+      inp.dataset.was = '1';
+    });
+    $('#brands').innerHTML = ['Toyota', 'Lexus', 'Hyundai', 'Kia', 'Chevrolet', 'Lada', 'Volkswagen', 'Skoda', 'Nissan', 'Mitsubishi', 'Mazda',
+      'Honda', 'Subaru', 'Mercedes-Benz', 'BMW', 'Audi', 'Porsche', 'Land Rover', 'Infiniti', 'Ford', 'Renault', 'Chery', 'Haval', 'Geely',
+      'Changan', 'Jetour', 'Exeed', 'Omoda', 'Tank', 'BYD', 'Zeekr', 'Li Auto', 'Denza', 'Deepal', 'Hongqi', 'Tesla', 'Voyah', 'Xiaomi', 'JAC'].map((b) => `<option value="${b}">`).join('');
+
+    // ---------- Экраны ----------
+    const views = { login: $('#vLogin'), list: $('#vList'), form: $('#vForm') };
+    let view = '';
+    const show = (name) => {
+      view = name;
+      $('.wrap').classList.toggle('is-wide', name === 'list');
+      Object.entries(views).forEach(([k, el]) => { el.hidden = k !== name; });
+      $('#bar').hidden = name === 'login';
+      $('#save').hidden = name !== 'form';
+      $('#addNew').hidden = name !== 'list';
+      $('#logout').hidden = DEMO || name === 'login';
+      say('');
+      window.scrollTo(0, 0);
+    };
+    let KEY = ls.get(KEY_LS) || '';
+    $('#demo').hidden = !DEMO;
+    const say = (t) => { const m = $('#msg'); m.textContent = t; m.hidden = !t; };
+    let toastT = 0;
+    const toast = (t) => { const el = $('#toast'); el.textContent = t; el.classList.add('is-on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('is-on'), 3600); };
+
+    // ---------- Демо: машины из запасного списка сайта, всё только в памяти ----------
+    let demoCars = null;
+    const demoList = () => {
+      if (demoCars) return demoCars;
+      const lines = String((window.RA_FALLBACK || {}).cars || '').trim().split('\n').slice(1);
+      demoCars = lines.map((l, i) => {
+        const r = []; let cur = '', q = false; // ячейки CSV: запятые внутри кавычек не делят ячейку
+        for (const ch of l) { if (ch === '"') q = !q; else if (ch === ',' && !q) { r.push(cur); cur = ''; } else cur += ch; }
+        r.push(cur);
+        return { row: i + 2, brand: r[0], model: r[1], year: r[2], km: r[3], price: r[4], body: r[5], engine: r[6], gear: r[7], drive: r[8], color: r[9],
+          photos: (r[10] || '').split(/[\s,]+/).filter(Boolean), status: r[11], show: r[12], oldPrice: r[13] || '',
+          range: r[14] || '', total: r[15] || '', battery: r[16] || '', accel: r[17] || '' };
+      });
+      return demoCars;
+    };
+    const demo = (b) => {
+      const L = demoList();
+      if (b.action === 'list') return { ok: true, cars: JSON.parse(JSON.stringify(L)) };
+      if (b.action === 'photo') return { ok: true, id: 'demo' + Math.random().toString(36).slice(2) };
+      if (b.action === 'car') { L.push({ ...b.car, row: L.length + 2, status: 'в наличии', show: 'да', photos: [] }); return { ok: true, row: L.length + 1 }; }
+      const i = L.findIndex((c) => c.row === b.row);
+      if (i < 0 || low(L[i].brand) !== low(b.expect.brand) || low(L[i].model) !== low(b.expect.model)) return { ok: false, error: 'moved' };
+      if (b.action === 'update') { L[i] = { ...L[i], ...b.car, photos: b.car.photos.filter((p) => !/^demo/.test(p)) }; return { ok: true, row: b.row }; }
+      if (b.action === 'delete') { L.splice(i, 1); L.forEach((c, k) => { c.row = k + 2; }); return { ok: true, trashed: 0 }; }
+      return { ok: true };
+    };
+
+    // ---------- Связь со скриптом Google ----------
+    const post = async (body, ms = 90000) => {
+      if (DEMO) { await wait(body.action === 'photo' ? 600 : 400); return demo(body); }
+      const ac = new AbortController();
+      const t = setTimeout(() => ac.abort(), ms);
+      try {
+        // Без заголовков: так браузер не делает лишний запрос-проверку, и Google принимает
+        const r = await fetch(API, { method: 'POST', body: JSON.stringify({ ...body, key: KEY }), signal: ac.signal, redirect: 'follow' });
+        return await r.json();
+      } finally { clearTimeout(t); }
+    };
+    const call = async (body, ms) => { try { return await post(body, ms); } catch (e) { return { ok: false, error: 'net' }; } };
+    const ERR = {
+      key: 'Кодовое слово не подходит — войдите заново.',
+      setup: 'Скрипт в Google Таблице не настроен: впишите в нём кодовое слово.',
+      fields: 'Не заполнены марка или цена.',
+      moved: 'Пока вы правили, таблицу изменили. Список обновлён — откройте машину и попробуйте ещё раз.',
+      action: 'Скрипт в Google Таблице старой версии — его нужно обновить.',
+      net: 'Нет связи. Проверьте интернет и нажмите ещё раз — уже загруженные фото заново не грузятся.'
+    };
+    const relogin = () => { ls.del(KEY_LS); KEY = ''; show('login'); $('#fKey').classList.add('is-bad'); $('#keyErr').textContent = ERR.key; };
+
+    // ---------- Вход ----------
+    $('#loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const v = $('#key').value.trim();
+      if (!v) { $('#fKey').classList.add('is-bad'); $('#keyErr').textContent = 'Введите слово'; return; }
+      const btn = $('#loginBtn');
+      btn.disabled = true; btn.textContent = 'Проверяем…';
+      KEY = v;
+      const res = await call({ action: 'ping' }, 20000);
+      btn.disabled = false; btn.textContent = 'Войти';
+      if (res.ok) { ls.set(KEY_LS, v); $('#fKey').classList.remove('is-bad'); openList(); return; }
+      $('#fKey').classList.add('is-bad');
+      $('#keyErr').textContent = res.error === 'key' ? 'Неверное слово' : (ERR[res.error] || ERR.net);
+    });
+    $('#key').addEventListener('input', () => $('#fKey').classList.remove('is-bad'));
+    $('#logout').addEventListener('click', () => { ls.del(KEY_LS); KEY = ''; $('#key').value = ''; show('login'); });
+
+    // ---------- Список ----------
+    let cars = [], loaded = false, filter = 'all';
+    const stKey = (c) => (/^(нет|no|false|0)$/i.test(String(c.show).trim()) ? 'hid' : /брон/i.test(c.status) ? 'hold' : /прод/i.test(c.status) ? 'sold' : /заказ/i.test(c.status) ? 'order' : 'ok');
+    const FILTERS = [['all', 'Все'], ['ok', 'В наличии'], ['order', 'Под заказ'], ['hold', 'Бронь'], ['sold', 'Продано'], ['hid', 'Скрытые']];
+    const thumb = (p, w = 400) => {
+      const s = String(p || '');
+      const m = /^https?:\/\/(?:drive|docs)\.google\.com\/.*?(?:\/d\/|[?&]id=)([\w-]{20,})/.exec(s);
+      if (m) return `https://lh3.googleusercontent.com/d/${m[1]}=w${w}`;
+      return /^(https:\/\/|img\/)/.test(s) ? s : '';
+    };
+    const CAR_IC = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 40v-6l6-2 7-9h20l8 9 7 2v6"/><path d="M8 40h48"/><circle cx="19" cy="41" r="5"/><circle cx="45" cy="41" r="5"/></svg>';
+    const renderList = () => {
+      const q = low($('#q').value).split(/\s+/).filter(Boolean);
+      const counts = { all: cars.length, ok: 0, order: 0, hold: 0, sold: 0, hid: 0 };
+      cars.forEach((c) => { counts[stKey(c)]++; });
+      $('#filters').innerHTML = FILTERS.map(([k, t]) => `<label class="chip"><input type="radio" name="flt" value="${k}"${k === filter ? ' checked' : ''}><span>${t} <b>${counts[k]}</b></span></label>`).join('');
+      const items = cars.filter((c) => (filter === 'all' || stKey(c) === filter) && q.every((w) => low(`${c.brand} ${c.model} ${c.year}`).includes(w)));
+      if (!loaded) { $('#list').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; return; }
+      if (!items.length) { $('#list').innerHTML = `<p class="empty">${cars.length ? 'Ничего не нашлось' : 'Машин пока нет — нажмите «Добавить машину»'}</p>`; return; }
+      $('#list').innerHTML = items.map((c) => {
+        const st = stKey(c), src = thumb(c.photos && c.photos[0], 300);
+        const tag = { order: '<span class="tag tag--order">Под заказ</span>', hold: '<span class="tag tag--hold">Бронь</span>', sold: '<span class="tag tag--sold">Продано</span>', hid: '<span class="tag tag--hid">Скрыта</span>' }[st] || '';
+        const old = +digits(c.oldPrice) > +digits(c.price) ? `<s>${group(c.oldPrice)} ₸</s>` : '';
+        const km = +digits(c.km) ? `${group(c.km)} км` : 'новая';
+        return `<button class="it${st === 'ok' ? '' : ' is-dim'}" type="button" data-row="${c.row}">
+          <span class="it__pic">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : CAR_IC}</span>
+          <span class="it__txt"><span class="it__name">${esc(c.brand)} ${esc(c.model)}</span>
+            <span class="it__meta">${esc(c.year)} · ${km} · ${(c.photos || []).length} фото</span>
+            <span class="it__price">${group(c.price)} ₸ ${old} ${tag}</span></span>
+        </button>`;
+      }).join('');
+    };
+    const loadList = async () => {
+      const btn = $('#reload');
+      btn.classList.add('is-spin');
+      const res = await call({ action: 'list' }, 40000);
+      btn.classList.remove('is-spin');
+      if (res.error === 'key') { relogin(); return false; }
+      $('#oldScript').hidden = res.error !== 'action';
+      if (!res.ok) { loaded = true; if (res.error !== 'action') toastErr(ERR[res.error] || ERR.net); renderList(); return false; }
+      cars = (res.cars || []).slice().reverse(); // свежие сверху
+      loaded = true;
+      renderList();
+      return true;
+    };
+    const toastErr = (t) => { say(t); };
+    const openList = () => { show('list'); renderList(); loadList(); };
+    // Фото не открылось (удалили с Диска и т. п.) — вместо «битой» картинки значок машины
+    document.addEventListener('error', (e) => {
+      const img = e.target;
+      if (img.tagName !== 'IMG') return;
+      if (img.parentElement.classList.contains('it__pic')) img.parentElement.innerHTML = CAR_IC;
+      else if (img.closest('.ph')) { img.closest('.ph').insertAdjacentHTML('afterbegin', `<span class="it__pic" style="width:100%;height:100%;border-radius:0">${CAR_IC}</span>`); img.remove(); }
+    }, true);
+    $('#q').addEventListener('input', renderList);
+    $('#filters').addEventListener('change', (e) => { filter = e.target.value; renderList(); });
+    $('#reload').addEventListener('click', () => { say(''); loadList(); });
+    $('#list').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-row]');
+      if (!b) return;
+      const c = cars.find((x) => x.row === +b.dataset.row);
+      if (c) openForm(c);
+    });
+    $('#addNew').addEventListener('click', () => openForm(null));
+    $('#toList').addEventListener('click', () => { if (!busy) openList(); });
+
+    // ---------- Фото ----------
+    let photos = []; // { k, url (превью), remote (ссылка в таблице), blob, id (новое на Диске), busy }
+    let uid = 0;
+    const box = $('#photos');
+    const shrink = async (file) => {
+      const src = URL.createObjectURL(file);
+      try {
+        const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+        const k = Math.min(1, SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        return await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.84));
+      } finally { URL.revokeObjectURL(src); }
+    };
+    const X = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    const renderPhotos = () => {
+      const addTile = photos.length < MAX_PHOTOS
+        ? `<label class="add${photos.length ? '' : ' ph-first'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg>${photos.length ? 'Ещё' : 'Добавить фото'}<input type="file" accept="image/*" multiple id="pick" aria-label="Добавить фото"></label>`
+        : '';
+      box.innerHTML = photos.map((p, i) => `
+        <div class="ph${p.busy ? ' is-busy' : ''}" data-k="${p.k}" role="button" tabindex="0" aria-label="Фото ${i + 1}${i ? ', сделать первым' : ', первое'}">
+          ${p.url ? `<img src="${esc(p.url)}" alt="" referrerpolicy="no-referrer">` : ''}
+          ${i === 0 ? '<span class="ph__main">Первое</span>' : ''}
+          <button class="ph__x" type="button" data-x="${p.k}" aria-label="Убрать фото ${i + 1}">${X}</button>
+        </div>`).join('') + addTile;
+      $('#phHint').hidden = photos.length < 2;
+      const pick = $('#pick');
+      if (pick) pick.addEventListener('change', onPick);
+    };
+    const onPick = async (e) => {
+      const files = [...e.target.files].slice(0, MAX_PHOTOS - photos.length);
+      const items = files.map((f) => ({ k: ++uid, file: f, busy: true, url: '' }));
+      photos.push(...items);
+      dirty = true;
+      renderPhotos();
+      for (const it of items) {
+        try { it.blob = await shrink(it.file); it.url = URL.createObjectURL(it.blob); }
+        catch (err) { photos = photos.filter((p) => p !== it); }
+        it.busy = false; delete it.file;
+        renderPhotos();
+      }
+    };
+    box.addEventListener('click', (e) => {
+      const x = e.target.closest('[data-x]');
+      if (x) {
+        const p = photos.find((q) => q.k === +x.dataset.x);
+        if (p?.blob && p.url) URL.revokeObjectURL(p.url);
+        photos = photos.filter((q) => q !== p);
+        dirty = true;
+        renderPhotos(); return;
+      }
+      const t = e.target.closest('.ph');
+      if (!t) return;
+      const i = photos.findIndex((q) => q.k === +t.dataset.k);
+      if (i > 0) { photos.unshift(photos.splice(i, 1)[0]); dirty = true; renderPhotos(); }
+    });
+    box.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('ph')) { e.preventDefault(); e.target.click(); }
+    });
+
+    // ---------- Форма ----------
+    const form = views.form;
+    const TXT = ['brand', 'model', 'year', 'km', 'price', 'oldPrice', 'engine', 'range', 'total', 'battery', 'accel'];
+    const val = (n) => (form.elements[n]?.value ?? '').trim();
+    const radio = (n) => form.querySelector(`input[name="${n}"]:checked`)?.value || '';
+    let editing = null; // машина из таблицы, которую правим (null — новая)
+    let dirty = false;
+    ['price', 'km', 'oldPrice'].forEach((n) => form.elements[n].addEventListener('input', (e) => { e.target.value = group(e.target.value); }));
+    form.elements.year.addEventListener('input', (e) => { e.target.value = digits(e.target.value).slice(0, 4); });
+    form.addEventListener('input', (e) => { e.target.closest('.f')?.classList.remove('is-bad'); say(''); dirty = true; saveDraft(); });
+    form.addEventListener('change', () => { dirty = true; saveDraft(); });
+    // Черновик новой машины: если страница закрылась, набранное не пропадёт (кроме фото)
+    function saveDraft() {
+      if (editing || view !== 'form') return;
+      const d = {};
+      TXT.forEach((n) => { d[n] = val(n); });
+      ['body', 'color', 'gear', 'drive'].forEach((n) => { d[n] = radio(n); });
+      ls.set(DRAFT_LS, JSON.stringify(d));
+    }
+    const setRadio = (n, v) => {
+      const fs = form.querySelector(`[data-chips="${n}"]`);
+      let r = v && $$(`input[name="${n}"]`, fs).find((x) => low(x.value) === low(v));
+      if (v && !r) { // в таблице своё значение (например «бордовый») — добавим такую кнопку, чтобы оно не потерялось
+        fs.insertAdjacentHTML('beforeend', chipHTML(n, String(v).trim(), '', true));
+        r = fs.lastElementChild.querySelector('input');
+      }
+      $$(`input[name="${n}"]`, fs).forEach((x) => { x.checked = x === r; x.dataset.was = x === r ? '1' : ''; });
+    };
+    const fillForm = (c) => {
+      form.reset();
+      $$('[data-extra]', form).forEach((el) => el.remove());
+      $$('.is-bad', form).forEach((f) => f.classList.remove('is-bad'));
+      TXT.forEach((n) => {
+        const v = c ? c[n] : '';
+        form.elements[n].value = ['price', 'km', 'oldPrice'].includes(n) ? (digits(v) && !(n === 'km' && +digits(v) === 0) ? group(v) : '') : String(v ?? '');
+      });
+      ['body', 'color', 'gear', 'drive'].forEach((n) => setRadio(n, c ? c[n] : ''));
+      setRadio('status', c ? ({ hold: 'бронь', sold: 'продано', order: 'под заказ' }[/брон/i.test(c.status) ? 'hold' : /прод/i.test(c.status) ? 'sold' : /заказ/i.test(c.status) ? 'order' : ''] || 'в наличии') : 'в наличии');
+      form.elements.show.checked = !c || !/^(нет|no|false|0)$/i.test(String(c.show).trim());
+      photos.forEach((p) => p.blob && p.url && URL.revokeObjectURL(p.url));
+      photos = c ? (c.photos || []).map((p) => ({ k: ++uid, remote: p, url: thumb(p, 400) })) : [];
+      renderPhotos();
+    };
+    const openForm = (c) => {
+      editing = c;
+      folderName = '';
+      fillForm(c);
+      if (!c) { // черновик новой машины
+        let d; try { d = JSON.parse(ls.get(DRAFT_LS) || 'null'); } catch (e) {}
+        if (d) { TXT.forEach((n) => { if (d[n]) form.elements[n].value = d[n]; }); ['body', 'color', 'gear', 'drive'].forEach((n) => d[n] && setRadio(n, d[n])); }
+      }
+      $('#formT').textContent = c ? `${c.brand} ${c.model}` : 'Новая машина';
+      $('#formLead').textContent = c ? 'Измените, что нужно, и нажмите «Сохранить». На сайте — примерно через 5 минут.' : 'Заполните и нажмите «Сохранить». Через 5 минут машина появится на сайте.';
+      $('#cardState').hidden = !c;
+      $('#del').hidden = !c;
+      dirty = false;
+      show('form');
+    };
+    const check = () => {
+      const bad = [];
+      const now = new Date().getFullYear();
+      const y = +val('year');
+      if (!val('brand')) bad.push('brand');
+      if (!val('model')) bad.push('model');
+      if (!(y >= 1960 && y <= now + 1)) bad.push('year');
+      if (!(+digits(val('price')) >= 100000)) bad.push('price');
+      if (digits(val('oldPrice')) && +digits(val('oldPrice')) <= +digits(val('price'))) bad.push('oldPrice');
+      $$('[data-f]', form).forEach((f) => f.classList.toggle('is-bad', bad.includes(f.dataset.f)));
+      return bad;
+    };
+
+    // ---------- Сохранение ----------
+    const prog = $('#prog');
+    const setProg = (t, p) => { $('#progT').textContent = t; $('#progFill').style.transform = `scaleX(${p})`; };
+    const progOn = () => { prog.hidden = false; requestAnimationFrame(() => prog.classList.add('is-on')); };
+    const progOff = () => { prog.classList.remove('is-on'); setTimeout(() => { prog.hidden = true; }, 260); };
+    let folderName = '';
+    let busy = false;
+    window.addEventListener('beforeunload', (e) => { if (busy || (view === 'form' && editing && dirty)) { e.preventDefault(); e.returnValue = ''; } });
+    const afterError = async (err) => {
+      if (err === 'key') { relogin(); return; }
+      if (err === 'moved') { openList(); say(ERR.moved); return; }
+      say(ERR[err] || `Не получилось сохранить (${err}). Нажмите ещё раз.`);
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (busy) return;
+      say('');
+      const bad = check();
+      if (bad.length) {
+        const f = form.querySelector(`[data-f="${bad[0]}"]`);
+        f.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+        f.querySelector('input').focus({ preventScroll: true });
+        say('Исправьте поля, отмеченные красным.');
+        return;
+      }
+      if (photos.some((p) => p.busy)) { say('Подождите, фото ещё готовятся.'); return; }
+      busy = true;
+      $('#save').disabled = true;
+      progOn();
+      const name = [val('brand'), val('model'), val('year')].join(' ');
+      if (!folderName) folderName = `${name} · ${new Date().toLocaleDateString('ru-RU')}`;
+      const fresh = photos.filter((p) => p.blob && !p.id);
+      const steps = fresh.length + 1;
+      let err = '';
+      try {
+        for (let i = 0; i < fresh.length; i++) {
+          const p = fresh[i];
+          setProg(`Загружаем фото ${i + 1} из ${fresh.length}`, i / steps);
+          const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(p.blob); });
+          let res;
+          for (let a = 0; a < 3 && !res?.ok; a++) {
+            if (a) await wait(1200 * a);
+            res = await call({ action: 'photo', folder: folderName, name: `${name} ${photos.indexOf(p) + 1}`, data });
+            if (res.error === 'key' || res.error === 'setup') break;
+          }
+          if (!res.ok) throw new Error(res.error || 'net');
+          p.id = res.id;
+        }
+        setProg(editing ? 'Сохраняем изменения…' : 'Записываем в каталог…', fresh.length / steps);
+        const car = {
+          brand: val('brand'), model: val('model'), year: val('year'), km: digits(val('km')), price: digits(val('price')), oldPrice: digits(val('oldPrice')),
+          range: val('range'), total: digits(val('total')), battery: val('battery'), accel: val('accel'),
+          engine: val('engine'), body: radio('body'), color: radio('color'), gear: radio('gear'), drive: radio('drive'),
+          photos: photos.map((p) => p.remote || p.id)
+        };
+        if (editing) { car.status = radio('status') || 'в наличии'; car.show = form.elements.show.checked ? 'да' : 'нет'; }
+        const res = editing
+          ? await call({ action: 'update', row: editing.row, expect: { brand: editing.brand, model: editing.model }, car })
+          : await call({ action: 'car', car });
+        if (!res.ok) throw new Error(res.error || 'net');
+        setProg('Готово', 1);
+        await wait(300);
+        if (!editing) ls.del(DRAFT_LS);
+        const wasEdit = !!editing;
+        dirty = false;
+        busy = false;
+        openList();
+        toast(DEMO ? 'Демо-режим: в таблицу не записано' : wasEdit ? `${name}: сохранено. На сайте — через ~5 минут` : `${name} добавлена. На сайте — через ~5 минут`);
+      } catch (er) {
+        err = er.message;
+      }
+      busy = false;
+      $('#save').disabled = false;
+      progOff();
+      if (err) afterError(err);
+    });
+
+    // ---------- Удаление ----------
+    const dlg = $('#dlg');
+    const ask = (title, text) => new Promise((resolve) => {
+      $('#dlgT').textContent = title; $('#dlgS').textContent = text;
+      dlg.hidden = false;
+      requestAnimationFrame(() => dlg.classList.add('is-on'));
+      $('#dlgNo').focus();
+      const done = (v) => {
+        dlg.classList.remove('is-on');
+        setTimeout(() => { dlg.hidden = true; }, 260);
+        $('#dlgYes').onclick = $('#dlgNo').onclick = dlg.onclick = document.onkeydown = null;
+        resolve(v);
+      };
+      $('#dlgYes').onclick = () => done(true);
+      $('#dlgNo').onclick = () => done(false);
+      dlg.onclick = (e) => { if (e.target === dlg) done(false); };
+      document.onkeydown = (e) => { if (e.key === 'Escape') done(false); };
+    });
+    $('#del').addEventListener('click', async () => {
+      if (!editing || busy) return;
+      const c = editing, name = `${c.brand} ${c.model} ${c.year}`;
+      const yes = await ask(`Удалить ${name}?`, 'Машина исчезнет из таблицы и с сайта. Её фото уйдут в корзину Google Диска — их можно вернуть в течение 30 дней. Если машину просто продали, лучше поставить статус «Продано».');
+      if (!yes) return;
+      busy = true; progOn(); setProg('Удаляем…', 0.5);
+      const res = await call({ action: 'delete', row: c.row, expect: { brand: c.brand, model: c.model } });
+      busy = false; progOff();
+      if (!res.ok) { afterError(res.error || 'net'); return; }
+      dirty = false;
+      openList();
+      toast(DEMO ? 'Демо-режим: в таблице ничего не удалено' : `${name} удалена`);
+    });
+
+    renderPhotos();
+    if (DEMO || KEY) {
+      if (location.hash === '#new') openForm(null); else openList();
+    } else show('login');
+  })();
+  </script>
+</body>
+</html>
