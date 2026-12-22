@@ -307,14 +307,10 @@ input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .credit__grid .calc > .btn { justify-self: start; }
 
 /* ---------- reviews ---------- */
-.revs__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-lg) var(--space-2xl); margin-bottom: var(--space-2xl); }
+.revs__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-lg) var(--space-2xl); }
 .score { display: inline-flex; align-items: baseline; gap: var(--space-md); color: var(--color-ink); text-decoration: none; }
 .score__num { font-size: var(--text-display); font-weight: 700; line-height: 0.9; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .score__txt { max-width: 16ch; font-size: var(--text-sm); color: var(--color-ink-2); }
-.revs__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2xl) var(--gap-columns); }
-.rev figure { margin: 0; display: grid; gap: var(--space-md); padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--color-ink); }
-.rev blockquote { margin: 0; font-size: var(--text-xl); line-height: 1.35; letter-spacing: -0.01em; max-width: 34ch; }
-.rev figcaption { font-size: var(--text-sm); color: var(--color-ink-2); }
 
 /* ---------- trade-in ---------- */
 .sell__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-3xl); align-items: start; }
@@ -339,17 +335,15 @@ input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 
 /* ---------- footer: a statement ---------- */
 .foot { padding-block: var(--space-2xl); border-top: var(--rule-hair) solid var(--color-ink); }
-.foot > .container { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
 /* первая строка растянута ровно на ширину страницы: размер шрифта считается от ширины блока */
-.foot__line { grid-column: 1 / -1; grid-row: 1; container-type: inline-size; max-width: none; font-weight: 700; line-height: 1.08; letter-spacing: -0.035em; text-wrap: nowrap; }
+.foot__line { container-type: inline-size; max-width: none; font-weight: 700; line-height: 1.08; letter-spacing: -0.035em; text-wrap: nowrap; }
 .foot__line span { display: block; font-size: 4.66cqw; }
 :lang(kk) .foot__line span { font-size: 4.05cqw; }
-.foot__insta { grid-column: 2; grid-row: 1; display: inline-flex; align-items: center; gap: var(--space-sm); min-height: 48px; font-size: var(--text-lg); font-weight: 600; text-decoration: none; }
-.foot__insta svg { width: 36px; height: 36px; flex: none; transition: transform var(--dur-short) var(--ease-out); }
+.foot__insta { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; color: var(--color-ink); font-size: var(--text-md); font-weight: 600; text-decoration: none; }
+.foot__insta svg { width: 26px; height: 26px; flex: none; transition: transform var(--dur-short) var(--ease-out); }
 @media (hover: hover) { .foot__insta:hover svg { transform: rotate(-8deg) scale(1.08); } .foot__insta:hover span { text-decoration: underline; text-decoration-color: var(--color-accent); text-underline-offset: 0.25em; } }
 .foot__insta:active svg { transform: scale(0.94); }
-.foot__small { grid-column: 1 / -1; }
-.foot__small { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-xl); margin-top: var(--space-xl); padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); font-size: var(--text-sm); color: var(--color-ink-2); }
+.foot__small { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-xl); margin-top: var(--space-xl); padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); font-size: var(--text-sm); color: var(--color-ink-2); }
 
 /* ---------- car window ---------- */
 .modal { position: fixed; inset: 0; z-index: var(--z-modal); display: grid; place-items: center; padding: var(--space-lg); }
@@ -568,10 +562,10 @@ body.is-locked .cmpbar { opacity: 0; visibility: hidden; pointer-events: none; }
 }
 @media (max-width: 40rem) {
   .bar__wa { display: none; }
-  .head, .revs__head { margin-bottom: var(--space-xl); }
+  .head { margin-bottom: var(--space-xl); }
   .js .finder__open { display: inline-flex; justify-content: center; }
   .logo__word { font-size: var(--text-md); }
-  .steps, .cars, .revs__list, .calc__ins, .pickreq__form, .form { grid-template-columns: minmax(0, 1fr); }
+  .steps, .cars, .calc__ins, .pickreq__form, .form { grid-template-columns: minmax(0, 1fr); }
   .rows li { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
   .calc { padding: var(--space-lg); }
   .results__tools { margin-left: 0; }
@@ -602,8 +596,6 @@ body.is-locked .cmpbar { opacity: 0; visibility: hidden; pointer-events: none; }
 @media (max-width: 60rem) {
   .mbar__i { flex-direction: column; gap: var(--space-3xs); min-width: 76px; min-height: 52px; padding: var(--space-2xs) var(--space-xs); border-color: transparent; background: none; font-size: var(--text-xs); line-height: 1.2; }
   .mbar__i .icon { width: 22px; height: 22px; }
-  .foot > .container { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
-  .foot__line, .foot__insta { grid-column: 1; grid-row: auto; justify-self: start; }
   .foot__line { width: 100%; }
 }
 @media (max-width: 40rem) {
@@ -611,8 +603,8 @@ body.is-locked .cmpbar { opacity: 0; visibility: hidden; pointer-events: none; }
   .foot { padding-block: var(--space-xl) var(--space-lg); }
   .foot__line { text-wrap: balance; }
   .foot__line span, :lang(kk) .foot__line span { display: inline; font-size: 1.625rem; }
-  .foot__insta svg { width: 32px; height: 32px; }
-  .foot__small { margin-top: 0; }
+  .foot__small { margin-top: var(--space-lg); }
+  .foot__insta { order: -1; flex-basis: 100%; margin-left: 0; }
 
   /* первый экран: заголовок, машина, две кнопки — без списка, который повторял каталог */
   .hero { padding-block: var(--space-lg) var(--space-md); }
@@ -689,14 +681,8 @@ body.is-locked .cmpbar { opacity: 0; visibility: hidden; pointer-events: none; }
   .order__end .btn { width: 100%; }
 
   /* отзывы листаются пальцем в сторону */
-  .revs__head { gap: var(--space-md); margin-bottom: var(--space-md); }
+  .revs__head { gap: var(--space-md); }
   .score { padding: var(--space-sm) var(--space-md); gap: var(--space-md); }
-  .revs__list { display: flex; gap: var(--space-sm); margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); overscroll-behavior-x: contain; scrollbar-width: none; }
-  .revs__list::-webkit-scrollbar { display: none; }
-  .rev { flex: 0 0 82%; scroll-snap-align: start; padding: var(--space-md); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); }
-  .rev figure { height: 100%; align-content: space-between; padding: 0; border: 0; }
-  .rev blockquote { font-size: 1.0625rem; line-height: 1.45; }
-  .revs .note { margin-top: var(--space-sm); }
 
   /* плёнка: пять кружков в ряд, название цвета написано под машиной */
   .wrapc__grid { gap: var(--space-sm); }

@@ -1222,7 +1222,7 @@
 
   /* ---------- 3D-машина: библиотека грузится один раз, не вышло — остаётся рисунок ---------- */
   let car3dMod = null;
-  const load3d = () => car3dMod || (car3dMod = import('./car3d.js?v=6'));
+  const load3d = () => car3dMod || (car3dMod = import('./car3d.js?v=7'));
   const wrapView = $('#wrapView');
   if (wrapView && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver((es) => {
