@@ -1222,7 +1222,7 @@
 
   /* ---------- 3D-машина: библиотека грузится один раз, не вышло — остаётся рисунок ---------- */
   let car3dMod = null;
-  const load3d = () => car3dMod || (car3dMod = import('./car3d.js?v=5'));
+  const load3d = () => car3dMod || (car3dMod = import('./car3d.js?v=6'));
   const wrapView = $('#wrapView');
   if (wrapView && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver((es) => {
@@ -1475,7 +1475,8 @@
   syncCmp();
   openFromUrl();
 
-  /* машина над списком: приезжает, когда её место видно; уезжает влево, когда её прокрутили выше; при возврате приезжает снова */
+  /* машина на первом экране: один раз приезжает справа, дальше её положение зависит только от прокрутки —
+     вниз уезжает влево, вверх возвращается тем же путём, как бы резко ни листали */
   (() => {
     const car = document.getElementById('hcar');
     if (!car) return;
@@ -1486,78 +1487,52 @@
       load3d().then((m) => m.createCar(car, { color: heroPaint, yaw: 0.6 }).face()).catch(() => {});
       return;
     }
-    const slot = car.parentElement;
-    // телефон и планшет: машина едет вслед за пальцем — сколько прокрутили, столько и проехала, назад так же
-    const byScroll = window.matchMedia('(max-width: 60rem)').matches;
-    let pos = 0, fRaf = 0, fLast = 0;
+    const wide = window.matchMedia('(min-width: 60.01rem)');
     const wheels = $$('.hcar__w', car);
+    let pos = 0, raf = 0, last = 0, begun = false; // pos: 0 — на месте, 1 — уехала за левый край
+    const spot = () => { let x = 0, y = 0; for (let e = car; e; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return { x, y }; };
     const target = () => {
-      let top = 0; for (let e = car; e; e = e.offsetParent) top += e.offsetTop;
-      const end = Math.max(160, top + car.offsetHeight * 0.45 - header.offsetHeight); // уехала, пока её место ещё видно
+      const end = Math.max(160, spot().y + car.offsetHeight * (wide.matches ? 0.8 : 0.45) - header.offsetHeight); // уехала, пока её место ещё видно
       return Math.min(1, Math.max(0, (window.scrollY - 24) / (end - 24)));
     };
     const place = () => {
-      const w = car.offsetWidth, x = Math.pow(pos, 1.35) * w * 1.3; // трогается мягко
+      const w = car.offsetWidth, x = Math.pow(pos, 1.35) * (spot().x + w * 1.2); // трогается мягко
       car.style.translate = pos ? `${-x}px 0` : '';
       const metres = x * 6.2 / (w * 1.18);
       if (c3) c3.follow(Math.min(1, pos * 2.2), metres);
       else wheels.forEach((g) => { g.style.rotate = `${-metres / 0.36}rad`; });
     };
     const follow = (now) => {
-      const dt = Math.min(0.05, (now - fLast) / 1000 || 0.016); fLast = now;
+      const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
       const to = target(), d = to - pos;
-      pos = Math.abs(d) < 0.002 ? to : pos + d * (1 - Math.exp(-14 * dt));
+      // колесо мыши прокручивает рывками, поэтому на компьютере сглаживаем сильнее
+      pos = Math.abs(d) < 0.002 ? to : pos + d * (1 - Math.exp((wide.matches ? -7 : -14) * dt));
       place();
-      fRaf = pos === to ? 0 : requestAnimationFrame(follow);
+      raf = pos === to ? 0 : requestAnimationFrame(follow);
     };
-    const onFollow = () => { if (!fRaf) { fLast = performance.now(); fRaf = requestAnimationFrame(follow); } };
-    let state = 'wait';
-    const driveIn = () => {
-      car.classList.remove('is-out');
-      void car.offsetWidth;
+    const onScroll = () => { if (begun && !raf) { last = performance.now(); raf = requestAnimationFrame(follow); } };
+    const begin = () => {
+      if (begun) return;
+      begun = true;
+      pos = target();
       car.classList.add('is-in');
-      if (c3) c3.driveIn(1900);
-      state = 'in';
+      if (pos > 0.05) { // страницу уже прокрутили — приезд справа не нужен, машина ждёт там, где должна быть
+        car.classList.add('is-still');
+        if (c3) c3.face();
+      } else if (c3) c3.driveIn(1900);
+      place();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
     };
-    const driveOut = () => { car.classList.remove('is-in'); car.classList.add('is-out'); if (c3) c3.driveOut(1500); state = 'out'; };
-    // граница «уехала»: машина поднялась выше ~40% экрана (на компьютере — после первых 140px прокрутки)
-    const edge = () => {
-      const bottom = slot.getBoundingClientRect().top + window.scrollY + car.offsetHeight;
-      return Math.max(140, bottom - window.innerHeight * 0.4);
-    };
-    const seen = () => {
-      if (byScroll) return target() < 1;
-      const r = slot.getBoundingClientRect();
-      return r.top < window.innerHeight * 0.85 && r.top + car.offsetHeight > 0;
-    };
-    let ticking = false;
-    const check = () => {
-      ticking = false;
-      const y = window.scrollY, e = edge();
-      if (byScroll) { if (state === 'wait' && seen()) driveIn(); onFollow(); return; }
-      if (state === 'wait') { if (y < e && seen()) driveIn(); return; }
-      if (state === 'in' && y > e) driveOut();
-      else if (state === 'out' && y < e - 80 && seen()) driveIn();
-    };
-    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(check); } };
     const start = () => {
-      if (!byScroll && window.scrollY > edge()) { state = 'out'; car.classList.add('is-out'); }
-      // ждём 3D не дольше 2,5 с; опоздала — первый раз приедет рисунок, 3D сменит его, пока машины нет на экране
-      let begun = false;
-      const begin = () => {
-        if (begun) return;
-        begun = true;
-        window.addEventListener('scroll', onScroll, { passive: true });
-        window.addEventListener('resize', onScroll, { passive: true });
-        check();
-      };
+      // ждём 3D не дольше 2,5 с; опоздала — приедет рисунок, 3D сменит его, когда машина за краем экрана
       setTimeout(begin, 2500);
       load3d().then((m) => {
-        const make = () => { c3 = m.createCar(car, { color: heroPaint, yaw: 0.6, onLost: () => { c3 = null; } }); };
-        if (state !== 'in') { make(); return; }
-        if (byScroll) { const swap = () => { if (pos < 1) return; window.removeEventListener('scroll', swap); make(); c3.face(); place(); }; window.addEventListener('scroll', swap, { passive: true }); return; }
-        const wait = () => { if (state !== 'out') return; window.removeEventListener('scroll', wait); setTimeout(() => { if (state === 'out') make(); }, 1600); };
-        window.addEventListener('scroll', wait, { passive: true });
+        const make = () => { c3 = m.createCar(car, { color: heroPaint, yaw: 0.6, onLost: () => { c3 = null; place(); } }); };
+        if (!begun) { make(); return; }
+        const swap = () => { if (pos < 1) return; window.removeEventListener('scroll', swap); make(); c3.face(); place(); };
+        window.addEventListener('scroll', swap, { passive: true });
+        swap();
       }).catch(() => {}).then(begin);
     };
     const go = () => {

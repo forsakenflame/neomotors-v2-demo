@@ -117,7 +117,7 @@ input:focus-visible, select:focus-visible { outline-offset: -2px; }
 /* ---------- hero: the stock on a ruled list ---------- */
 .hero { display: grid; align-items: center; min-height: calc(100svh - var(--bar-h)); padding-block: var(--space-2xl); }
 .hero__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-3xl); align-items: center; }
-.hero__text { display: grid; gap: var(--space-lg); align-content: center; }
+.hero__text { position: relative; z-index: var(--z-base); display: grid; gap: var(--space-lg); align-content: center; }
 .hero h1 { font-size: clamp(2.75rem, 6vw - 0.25rem, 5.25rem); line-height: 1; max-width: 11ch; }
 .hero .lead { max-width: 34ch; }
 .hero__btns { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xs); }
@@ -488,7 +488,7 @@ body.is-locked .cmpbar { opacity: 0; visibility: hidden; pointer-events: none; }
 }
 /* ---------- hero car: drives in over the stock list, leaves on scroll ---------- */
 .hero__side { display: grid; align-content: center; }
-.hcar { position: relative; width: min(100%, 520px); justify-self: center; margin-bottom: calc(var(--space-2xs) * -1); --car: var(--color-car-hero); }
+.hcar { will-change: translate; position: relative; width: min(100%, 520px); justify-self: center; margin-bottom: calc(var(--space-2xs) * -1); --car: var(--color-car-hero); }
 .hcar__svg { display: block; width: 100%; height: auto; overflow: visible; }
 /* 3D-машина (car3d.js) лежит поверх рисунка; рисунок остаётся запасным */
 .car3d { position: absolute; left: -9%; bottom: -19%; width: 118%; height: 156%; display: block; pointer-events: none; }
@@ -498,11 +498,10 @@ body.is-locked .cmpbar { opacity: 0; visibility: hidden; pointer-events: none; }
 .hcar__w { transform-box: fill-box; transform-origin: center; }
 .js .hcar { transform: translateX(110vw); }
 .js .hcar.is-in { transform: none; transition: transform 1.9s var(--ease-out); }
+.js .hcar.is-still { transition: none; }
 .js .hcar.is-in .hcar__w { animation: hcarIn 1.9s var(--ease-out); }
-.js .hcar.is-out { transform: translateX(-130vw); transition: transform 1.5s var(--ease-in); }
-.js .hcar.is-out .hcar__w { animation: hcarOut 1.5s var(--ease-in) forwards; }
+.js .hcar.is-still .hcar__w { animation: none; }
 @keyframes hcarIn { from { transform: rotate(1260deg); } to { transform: rotate(0deg); } }
-@keyframes hcarOut { from { transform: rotate(0deg); } to { transform: rotate(-1800deg); } }
 
 /* ---------- reviews score: one clear button to 2GIS ---------- */
 .score { align-items: center; gap: var(--space-lg); padding: var(--space-md) var(--space-lg) var(--space-md) var(--space-md); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); transition: border-color var(--dur-short) var(--ease-out); }
@@ -593,7 +592,7 @@ body.is-locked .cmpbar { opacity: 0; visibility: hidden; pointer-events: none; }
   .is-pop .heart, .wrapc__car.is-shine { animation: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .js .hcar, .js .hcar.is-in, .js .hcar.is-out { transform: none; transition: none; }
+  .js .hcar, .js .hcar.is-in { transform: none; transition: none; }
   .js .hcar .hcar__w { animation: none; }
 }
 
@@ -601,7 +600,6 @@ body.is-locked .cmpbar { opacity: 0; visibility: hidden; pointer-events: none; }
    ТЕЛЕФОН: своя компоновка. Всё ниже действует только на узком экране
    ===================================================================== */
 @media (max-width: 60rem) {
-  .hcar { will-change: translate; }
   .mbar__i { flex-direction: column; gap: var(--space-3xs); min-width: 76px; min-height: 52px; padding: var(--space-2xs) var(--space-xs); border-color: transparent; background: none; font-size: var(--text-xs); line-height: 1.2; }
   .mbar__i .icon { width: 22px; height: 22px; }
   .foot > .container { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
