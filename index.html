@@ -39,7 +39,7 @@
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
   <script>document.documentElement.classList.add('js');</script>
   <script src="gate.js?v=1"></script>
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
   <a class="skip" href="#catalog" data-i18n="skip">Перейти к каталогу</a>
@@ -263,7 +263,14 @@
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
               <input id="q" type="search" placeholder="Марка или модель" data-i18n-ph="searchPh" autocomplete="off" enterkeyhint="search" maxlength="40">
             </label>
-            <button type="button" class="btn finder__open" id="filtersBtn" aria-expanded="false" aria-controls="finderRow"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span data-i18n="filters">Фильтры</span><b id="filtersN" hidden></b></button>
+            <button type="button" class="btn finder__open" id="filtersBtn" aria-expanded="false" aria-controls="sheet" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span data-i18n="filters">Фильтры</span><b id="filtersN" hidden></b></button>
+            <div class="sheet" id="sheet">
+              <div class="sheet__back" id="sheetBack"></div>
+              <div class="sheet__box" id="sheetBox">
+                <div class="sheet__head">
+                  <p class="sheet__t" id="sheetT" data-i18n="filters">Фильтры</p>
+                  <button type="button" class="sheet__x" id="sheetX" aria-label="Закрыть" data-i18n-aria="close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                </div>
             <label class="pick">
               <span class="visually-hidden" data-i18n="brandLabel">Марка</span>
               <select id="brand"></select>
@@ -276,7 +283,6 @@
                 <option value="dear" data-i18n="sortDear">Сначала дороже</option>
               </select>
             </label>
-          </div>
           <div class="finder__row" id="finderRow">
             <div class="finder__group">
               <p class="finder__label" id="bodyLbl" data-i18n="bodyAria">Кузов</p>
@@ -285,6 +291,13 @@
             <div class="finder__group">
               <p class="finder__label" id="priceLbl" data-i18n="priceAria">Цена</p>
               <div class="seg" id="priceChips" role="group" aria-labelledby="priceLbl"></div>
+            </div>
+          </div>
+                <div class="sheet__foot">
+                  <button type="button" class="btn" id="sheetReset" data-i18n="resetShort">Сбросить</button>
+                  <button type="button" class="btn btn--primary" id="sheetGo"></button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -559,17 +572,11 @@
 
   <footer class="foot">
     <div class="container">
-      <p class="foot__line" data-i18n="footLine">Электромобили, которые можно потрогать: Бокейхана, 27/5, каждый день.</p>
-      <nav class="foot__links" aria-label="Ссылки" data-i18n-aria="footAria">
-        <a href="#catalog" data-i18n="navCatalog">Каталог</a>
-        <a href="#order" data-i18n="navOrder">Под заказ</a>
-        <a href="#wrap" data-i18n="navWrap">Оклейка</a>
-        <a href="#credit" data-i18n="navCredit">Кредит</a>
-        <a href="#sell" data-i18n="navSell">Trade-in</a>
-        <a href="#contacts" data-i18n="navContacts">Контакты</a>
-        <a href="https://www.instagram.com/neo_motors.kz/" target="_blank" rel="noopener">Instagram @neo_motors.kz</a>
-        <a href="https://2gis.kz/astana/firm/70000001095216319/tab/reviews" target="_blank" rel="noopener" data-i18n="revsAll">Отзывы в 2ГИС</a>
-      </nav>
+      <p class="foot__line"><span data-i18n="footLine1">Электромобили, которые можно потрогать:</span> <span data-i18n="footLine2">Бокейхана, 27/5, каждый день.</span></p>
+      <a class="foot__insta" href="https://www.instagram.com/neo_motors.kz/" target="_blank" rel="noopener" aria-label="Instagram: neo_motors.kz">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.4" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="17" cy="7" r="1.25" fill="currentColor"/></svg>
+        <span>neo_motors.kz</span>
+      </a>
       <div class="foot__small">
         <p>© Neo Motors, Астана</p>
         <p data-i18n="footDemo">Демо-версия сайта. Машины и цены условные.</p>
@@ -612,7 +619,11 @@
   </div>
 
   <div class="mbar" id="mbar">
-    <a class="btn" id="callBtn" href="#">
+    <a class="btn mbar__i" href="#catalog">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v-3.2l2-5A2 2 0 0 1 7.9 6.5h8.2a2 2 0 0 1 1.9 1.3l2 5V16M4 12.5h16M4 16h16v2.5h-2.5V16M6.5 16v2.5H4V16"/></svg>
+      <span data-i18n="navCatalog">Каталог</span>
+    </a>
+    <a class="btn mbar__i" id="callBtn" href="#">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.4 4-2 1.3a11 11 0 0 0 6.6 6.6l1.3-2 4 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z"/></svg>
       <span data-i18n="call">Позвонить</span>
     </a>
@@ -645,7 +656,7 @@
     <button type="button" class="lb__x" id="lbX" aria-label="Закрыть" data-i18n-aria="close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <script src="data.js?v=2" defer></script>
-  <script src="i18n.js?v=5" defer></script>
-  <script src="script.js?v=9" defer></script>
+  <script src="i18n.js?v=6" defer></script>
+  <script src="script.js?v=10" defer></script>
 </body>
 </html>

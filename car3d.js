@@ -327,9 +327,10 @@ export function createCar(host, { color = '#4a4f55', film = 'gloss', yaw = 0.6, 
   let cur = 0, aim = yaw, spin = 0, anim = null, raf = 0, last = 0, dead = false, drag = null, vel = 0;
   const from = new THREE.Color(), to = new THREE.Color(color); let mTo = uni.uMatte.value, mFrom = mTo, cT = 1, cT0 = 0;
   const syncMirror = () => { mPaint.color.copy(uni.uPaint.value); const m = uni.uMatte.value; mPaint.roughness = mix(0.38, 0.62, m); mPaint.metalness = mix(0.4, 0.12, Math.max(m, smooth(0.15, 0.7, uni.uPaint.value.g))); mPaint.clearcoat = 1 - m; };
+  let leanK = 0, leanS = 0; // уезд вслед за прокруткой (телефон): добавляется поверх остальных движений
   const draw = () => {
-    car.rotation.y = cur;
-    for (const s of spins) s.rotation.z = spin;
+    car.rotation.y = cur * (1 - leanK);
+    for (const s of spins) s.rotation.z = spin + leanS;
     renderer.render(scene, cam);
   };
   const size = () => {
@@ -392,6 +393,8 @@ export function createCar(host, { color = '#4a4f55', film = 'gloss', yaw = 0.6, 
       const c0 = Math.atan2(Math.sin(cur), Math.cos(cur)), s0 = spin;
       run(ms, (t) => { cur = c0 * (1 - inOut(clamp(t / 0.55))); spin = s0 + t * t * t * metres / WY; });
     },
+    // k — насколько машина повернулась боком (0…1), metres — сколько проехала; без своей анимации, кадр в кадр с прокруткой
+    follow(k, metres) { cur = Math.atan2(Math.sin(cur), Math.cos(cur)); leanK = k; leanS = metres / WY; if (!raf && !dead) draw(); },
     turnTo(a = aim, ms = 1400) { const c0 = cur; run(ms, (t) => { cur = mix(c0, a, inOut(t)); }); },
     paint(hex, f, instant) {
       from.copy(uni.uPaint.value); mFrom = uni.uMatte.value; to.set(hex); mTo = f === 'matte' ? 1 : 0; cT = 0;

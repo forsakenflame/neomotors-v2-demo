@@ -322,7 +322,7 @@
   /* ---------- Каталог ---------- */
   const carsEl = $('#cars');
   const moreBtn = $('#more');
-  const PAGE = matchMedia('(max-width: 40rem)').matches ? 4 : 8; // сколько машин показывать за раз
+  const PAGE = matchMedia('(max-width: 40rem)').matches ? 6 : 8; // сколько машин показывать за раз
   const onSale = (c) => c.status !== 'sold';                     // проданные на сайте не показываем
   let fBody = 'all', fPrice = 'any', sortBy = 'new', shown = PAGE, fBrand = 'all', query = '', favOnly = false, evOnly = false;
   // список сравнения (до 3 машин) тоже хранится в браузере
@@ -398,10 +398,36 @@
     updateCounts(); renderCars(true);
   });
   // на телефоне марка, сортировка, кузов и цена спрятаны под кнопку
-  $('#filtersBtn').addEventListener('click', (e) => {
-    const open = $('#finder').classList.toggle('is-open');
-    e.currentTarget.setAttribute('aria-expanded', String(open));
+  const sheet = $('#sheet'), sheetBox = $('#sheetBox'), filtersBtn = $('#filtersBtn');
+  const setSheet = (open) => {
+    if (open === sheet.classList.contains('is-open')) return;
+    sheet.classList.toggle('is-open', open);
+    filtersBtn.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('is-locked', open);
+    if (open) {
+      sheetBox.setAttribute('role', 'dialog'); sheetBox.setAttribute('aria-modal', 'true'); sheetBox.setAttribute('aria-labelledby', 'sheetT');
+      $('#sheetX').focus({ preventScroll: true });
+    } else {
+      ['role', 'aria-modal', 'aria-labelledby'].forEach((a) => sheetBox.removeAttribute(a));
+      filtersBtn.focus({ preventScroll: true });
+    }
+  };
+  filtersBtn.addEventListener('click', () => setSheet(true));
+  ['#sheetX', '#sheetBack', '#sheetGo'].forEach((x) => $(x).addEventListener('click', () => setSheet(false)));
+  $('#sheetReset').addEventListener('click', () => resetFilters());
+  $('#sheetGo').addEventListener('click', () => {
+    const top = $('.results').getBoundingClientRect().top;
+    if (top < header.offsetHeight || top > innerHeight * 0.6) smoothScrollTo(top + window.scrollY - header.offsetHeight);
   });
+  sheet.addEventListener('keydown', (e) => {
+    if (!sheet.classList.contains('is-open')) return;
+    if (e.key === 'Escape') { setSheet(false); return; }
+    if (e.key !== 'Tab') return;
+    const f = $$('button, select', sheetBox).filter((x) => !x.hidden), a = f[0], z = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+    else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+  });
+  matchMedia('(max-width: 40rem)').addEventListener('change', () => setSheet(false));
   matchMedia('(max-width: 760px)').addEventListener('change', () => placeThumb(true));
   $('#resetBtn').addEventListener('click', () => resetFilters());
   $('#sort').addEventListener('change', (e) => { sortBy = e.target.value; renderCars(true); });
@@ -497,6 +523,7 @@
     }
     const list = filtered();
     $('#found').textContent = d.found(list.length);
+    $('#sheetGo').textContent = d.showN(list.length);
     const page = list.slice(0, shown);
     const before = keepOld ? carsEl.children.length : 0;
     carsEl.innerHTML = page.length ? page.map((c) => `
@@ -1195,7 +1222,7 @@
 
   /* ---------- 3D-машина: библиотека грузится один раз, не вышло — остаётся рисунок ---------- */
   let car3dMod = null;
-  const load3d = () => car3dMod || (car3dMod = import('./car3d.js?v=4'));
+  const load3d = () => car3dMod || (car3dMod = import('./car3d.js?v=5'));
   const wrapView = $('#wrapView');
   if (wrapView && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver((es) => {
@@ -1460,6 +1487,30 @@
       return;
     }
     const slot = car.parentElement;
+    // телефон и планшет: машина едет вслед за пальцем — сколько прокрутили, столько и проехала, назад так же
+    const byScroll = window.matchMedia('(max-width: 60rem)').matches;
+    let pos = 0, fRaf = 0, fLast = 0;
+    const wheels = $$('.hcar__w', car);
+    const target = () => {
+      let top = 0; for (let e = car; e; e = e.offsetParent) top += e.offsetTop;
+      const end = Math.max(160, top + car.offsetHeight * 0.45 - header.offsetHeight); // уехала, пока её место ещё видно
+      return Math.min(1, Math.max(0, (window.scrollY - 24) / (end - 24)));
+    };
+    const place = () => {
+      const w = car.offsetWidth, x = Math.pow(pos, 1.35) * w * 1.3; // трогается мягко
+      car.style.translate = pos ? `${-x}px 0` : '';
+      const metres = x * 6.2 / (w * 1.18);
+      if (c3) c3.follow(Math.min(1, pos * 2.2), metres);
+      else wheels.forEach((g) => { g.style.rotate = `${-metres / 0.36}rad`; });
+    };
+    const follow = (now) => {
+      const dt = Math.min(0.05, (now - fLast) / 1000 || 0.016); fLast = now;
+      const to = target(), d = to - pos;
+      pos = Math.abs(d) < 0.002 ? to : pos + d * (1 - Math.exp(-14 * dt));
+      place();
+      fRaf = pos === to ? 0 : requestAnimationFrame(follow);
+    };
+    const onFollow = () => { if (!fRaf) { fLast = performance.now(); fRaf = requestAnimationFrame(follow); } };
     let state = 'wait';
     const driveIn = () => {
       car.classList.remove('is-out');
@@ -1475,6 +1526,7 @@
       return Math.max(140, bottom - window.innerHeight * 0.4);
     };
     const seen = () => {
+      if (byScroll) return target() < 1;
       const r = slot.getBoundingClientRect();
       return r.top < window.innerHeight * 0.85 && r.top + car.offsetHeight > 0;
     };
@@ -1482,13 +1534,14 @@
     const check = () => {
       ticking = false;
       const y = window.scrollY, e = edge();
+      if (byScroll) { if (state === 'wait' && seen()) driveIn(); onFollow(); return; }
       if (state === 'wait') { if (y < e && seen()) driveIn(); return; }
       if (state === 'in' && y > e) driveOut();
       else if (state === 'out' && y < e - 80 && seen()) driveIn();
     };
     const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(check); } };
     const start = () => {
-      if (window.scrollY > edge()) { state = 'out'; car.classList.add('is-out'); }
+      if (!byScroll && window.scrollY > edge()) { state = 'out'; car.classList.add('is-out'); }
       // ждём 3D не дольше 2,5 с; опоздала — первый раз приедет рисунок, 3D сменит его, пока машины нет на экране
       let begun = false;
       const begin = () => {
@@ -1502,6 +1555,7 @@
       load3d().then((m) => {
         const make = () => { c3 = m.createCar(car, { color: heroPaint, yaw: 0.6, onLost: () => { c3 = null; } }); };
         if (state !== 'in') { make(); return; }
+        if (byScroll) { const swap = () => { if (pos < 1) return; window.removeEventListener('scroll', swap); make(); c3.face(); place(); }; window.addEventListener('scroll', swap, { passive: true }); return; }
         const wait = () => { if (state !== 'out') return; window.removeEventListener('scroll', wait); setTimeout(() => { if (state === 'out') make(); }, 1600); };
         window.addEventListener('scroll', wait, { passive: true });
       }).catch(() => {}).then(begin);
