@@ -39,7 +39,7 @@
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
   <script>document.documentElement.classList.add('js');</script>
   <script src="gate.js?v=1"></script>
-  <link rel="stylesheet" href="styles.css?v=12">
+  <link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
   <a class="skip" href="#catalog" data-i18n="skip">Перейти к каталогу</a>
@@ -556,9 +556,8 @@
             <a class="btn" id="gisRoute" href="https://2gis.kz/astana/firm/70000001095216319" target="_blank" rel="noopener" data-i18n="route">Маршрут в 2ГИС</a>
           </div>
         </div>
-        <div class="map">
-          <iframe id="mapFrame" title="Карта: Neo Motors" loading="lazy" tabindex="-1"></iframe>
-        </div>
+        <div class="map" id="map" role="region" aria-label="Карта: Neo Motors"></div>
+        <template id="mapPin"><a class="pin" target="_blank" rel="noopener" aria-label="Neo Motors, 27/5, 2ГИС"><svg class="pin__mark" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40.5" fill="none" stroke="currentColor" stroke-width="7"/><path d="M35 67V31L65 69V33" fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="round"/></svg><span>Neo Motors</span></a></template>
       </div>
     </section>
   </main>
@@ -650,6 +649,6 @@
   </div>
   <script src="data.js?v=2" defer></script>
   <script src="i18n.js?v=7" defer></script>
-  <script src="script.js?v=12" defer></script>
+  <script src="script.js?v=13" defer></script>
 </body>
 </html>

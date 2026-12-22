@@ -1452,8 +1452,34 @@
   /* ---------- Карта и ссылки 2ГИС ---------- */
   const m = CFG.map || {};
   if (m.lat && m.lon) {
-    const dx = 0.006, dy = 0.0032;
-    $('#mapFrame').src = `https://www.openstreetmap.org/export/embed.html?bbox=${m.lon - dx},${m.lat - dy},${m.lon + dx},${m.lat + dy}&layer=mapnik`;
+    const box = $('#map'), at = [m.lat, m.lon];
+    // запасной вариант: обычная карта OpenStreetMap со стандартной меткой
+    const plain = () => {
+      const dx = 0.006, dy = 0.0032, f = document.createElement('iframe');
+      f.title = 'Neo Motors'; f.tabIndex = -1;
+      f.src = `https://www.openstreetmap.org/export/embed.html?bbox=${m.lon - dx},${m.lat - dy},${m.lon + dx},${m.lat + dy}&layer=mapnik&marker=${m.lat},${m.lon}`;
+      box.replaceChildren(f);
+    };
+    const add = (tag, o) => new Promise((ok, no) => document.head.appendChild(Object.assign(document.createElement(tag), o, { crossOrigin: 'anonymous', onload: ok, onerror: no })));
+    const base = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet';
+    const build = () => Promise.all([
+      add('link', { rel: 'stylesheet', href: base + '.css', integrity: 'sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H' }),
+      add('script', { src: base + '.js', integrity: 'sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH' }),
+    ]).then(() => {
+      const L = window.L, touch = window.matchMedia('(pointer: coarse)').matches;
+      // на телефоне карта не перехватывает прокрутку страницы пальцем: двигают её двумя
+      const map = L.map(box, { center: at, zoom: 16, scrollWheelZoom: false, dragging: !touch, attributionControl: false });
+      L.control.attribution({ prefix: false }).addTo(map);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(map);
+      const pin = $('#mapPin').content.firstElementChild.cloneNode(true);
+      pin.href = $('#gisRoute').href;
+      L.marker(at, { icon: L.divIcon({ className: 'pin-box', html: pin, iconSize: [0, 0] }), keyboard: false, interactive: false }).addTo(map);
+      new ResizeObserver(() => { map.invalidateSize({ pan: false }); map.setView(at, map.getZoom(), { animate: false }); }).observe(box);
+    }).catch(plain);
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); build(); } }, { rootMargin: '600px' });
+      io.observe(box);
+    } else build();
   }
   if (CFG.gis) {
     ['#heroRating', '#rating'].forEach((sel) => { if ($(sel)) $(sel).href = CFG.gis + '/tab/reviews'; });
