@@ -504,9 +504,9 @@ body.is-locked .cmpbar { opacity: 0; visibility: hidden; pointer-events: none; }
 .is-3d > svg { visibility: hidden; }
 .hcar__w { transform-box: fill-box; transform-origin: center; }
 .js .hcar { transform: translateX(110vw); }
-.js .hcar.is-in { transform: none; transition: transform 1.9s var(--ease-out); }
+.js .hcar.is-in { transform: none; transition: transform 3.4s var(--ease-out); }
 .js .hcar.is-still { transition: none; }
-.js .hcar.is-in .hcar__w { animation: hcarIn 1.9s var(--ease-out); }
+.js .hcar.is-in .hcar__w { animation: hcarIn 3.4s var(--ease-out); }
 .js .hcar.is-still .hcar__w { animation: none; }
 @keyframes hcarIn { from { transform: rotate(1260deg); } to { transform: rotate(0deg); } }
 

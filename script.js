@@ -1515,7 +1515,7 @@
     }
     const wide = window.matchMedia('(min-width: 60.01rem)');
     const wheels = $$('.hcar__w', car);
-    let pos = 0, raf = 0, last = 0, begun = false; // pos: 0 — на месте, 1 — уехала за левый край
+    let pos = 0, vel = 0, raf = 0, last = 0, begun = false; // pos: 0 — на месте, 1 — уехала за левый край
     const spot = () => { let x = 0, y = 0; for (let e = car; e; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return { x, y }; };
     const target = () => {
       const end = Math.max(160, spot().y + car.offsetHeight * (wide.matches ? 0.8 : 0.45) - header.offsetHeight); // уехала, пока её место ещё видно
@@ -1530,9 +1530,11 @@
     };
     const follow = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
-      const to = target(), d = to - pos;
-      // колесо мыши прокручивает рывками, поэтому на компьютере сглаживаем сильнее
-      pos = Math.abs(d) < 0.002 ? to : pos + d * (1 - Math.exp((wide.matches ? -7 : -14) * dt));
+      // Машина «с весом»: мягко трогается, мягко останавливается и не едет быстрее 0,4 пути в секунду, как бы резко ни листали
+      const LAG = 0.75, TOP = 0.4, to = target(), w = 2 / LAG, q = 1 / (1 + w * dt + 0.48 * (w * dt) ** 2 + 0.235 * (w * dt) ** 3);
+      const d = Math.min(TOP * LAG, Math.max(-TOP * LAG, pos - to)), g = (vel + w * d) * dt, was = pos;
+      vel = (vel - w * g) * q; pos = pos - d + (d + g) * q;
+      if ((to - was) * (pos - to) > 0 || (Math.abs(to - pos) < 0.0006 && Math.abs(vel) < 0.004)) { pos = to; vel = 0; }
       place();
       raf = pos === to ? 0 : requestAnimationFrame(follow);
     };
@@ -1545,7 +1547,7 @@
       if (pos > 0.05) { // страницу уже прокрутили — приезд справа не нужен, машина ждёт там, где должна быть
         car.classList.add('is-still');
         if (c3) c3.face();
-      } else if (c3) c3.driveIn(1900);
+      } else if (c3) c3.driveIn(3400);
       place();
       window.addEventListener('scroll', onScroll, { passive: true });
       window.addEventListener('resize', onScroll, { passive: true });
