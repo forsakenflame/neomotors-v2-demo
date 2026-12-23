@@ -38,7 +38,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&display=swap">
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
   <script>document.documentElement.classList.add('js');</script>
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="styles.css?v=15">
+  <link rel="stylesheet" href="studio.css?v=1">
 </head>
 <body>
   <a class="skip" href="#catalog" data-i18n="skip">Перейти к каталогу</a>
@@ -188,8 +189,8 @@
       </form>
       <nav class="nav" id="nav" aria-label="Разделы" data-i18n-aria="navAria">
         <a href="#catalog" data-i18n="navCatalog">Каталог</a>
-        <a href="#order" data-i18n="navOrder">Под заказ</a>
-        <a class="nav__more" href="#wrap" data-i18n="navWrap">Оклейка</a>
+        <a class="nav__more" href="#order" data-i18n="navOrder">Под заказ</a>
+        <a href="#wrap" data-i18n="navWrap">Примерка</a>
         <a href="#credit" data-i18n="navCredit">Кредит</a>
         <a class="nav__more" href="#sell" data-i18n="navSell">Trade-in</a>
         <a href="#contacts" data-i18n="navContacts">Контакты</a>
@@ -345,6 +346,24 @@
       </div>
     </section>
 
+    <!-- ========== Две кнопки: примерка и калькулятор (открываются окнами #wrap и #credit) ========== -->
+    <section class="sec" id="tools" aria-label="Примерка и калькулятор" data-i18n-aria="toolsAria">
+      <div class="container doors">
+        <a class="door" href="#wrap">
+          <span class="door__pic" aria-hidden="true"><img class="door__car" src="img/studio-car.webp?v=1" width="1000" height="500" alt="" loading="lazy" decoding="async"><span class="door__dots"><i style="background:#e6eaef"></i><i style="background:#1f4fa8"></i><i style="background:#2f4d3e"></i><i style="background:#a3161f"></i></span></span>
+          <h2 class="door__t" data-i18n="doorWrap">Соберите машину под себя</h2>
+          <span class="door__p" data-i18n="doorWrapP">Цвет, мат или глянец, диски. Можно крутить, играть и сохранить картинку.</span>
+          <span class="door__go"><span data-i18n="doorWrapGo">Открыть примерку</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+        </a>
+        <a class="door" href="#credit">
+          <span class="door__pic" aria-hidden="true"><svg class="door__ring ringc" viewBox="0 0 200 200"><circle class="r0" cx="100" cy="100" r="86"/><circle class="r1" cx="100" cy="100" r="86" pathLength="100" stroke-dasharray="17 83"/><circle class="r2" cx="100" cy="100" r="86" pathLength="100" stroke-dasharray="51 49" stroke-dashoffset="-19"/><circle class="r3" cx="100" cy="100" r="86" pathLength="100" stroke-dasharray="26 74" stroke-dashoffset="-72"/></svg></span>
+          <h2 class="door__t" data-i18n="doorCalc">Посчитайте платёж</h2>
+          <span class="door__p" data-i18n="doorCalcP">Взнос, срок и сумма в месяц. Без звонков и анкет.</span>
+          <span class="door__go"><span data-i18n="doorCalcGo">Открыть калькулятор</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+        </a>
+      </div>
+    </section>
+
     <section class="sec ev" id="ev" aria-labelledby="evTitle">
       <div class="container">
         <div class="ev__grid">
@@ -395,71 +414,19 @@
       </div>
     </section>
 
-    <section class="sec wrapc" id="wrap" aria-labelledby="wrapTitle">
+    <section class="sec" aria-labelledby="giftTitle">
       <div class="container">
-        <div class="wrapc__grid">
-          <div class="wrapc__stage">
-            <div class="wrapc__view" id="wrapView" role="img" aria-label="Кроссовер в выбранной плёнке" data-i18n-aria="wrapCarAria"><svg class="wrapc__car" id="wrapCar" viewBox="0 0 480 170" overflow="visible" aria-hidden="true"><use class="wrapc__body" href="#car-ev"/><use href="#ev-wheel" x="64" y="86" width="80" height="80"/><use href="#ev-wheel" x="332" y="86" width="80" height="80"/></svg></div>
-            <p class="wrapc__label" id="wrapLabel" aria-live="polite"></p>
-            <p class="wrapc__hint" data-i18n="wrapDrag">Потяните машину в сторону, чтобы повернуть её</p>
-          </div>
-          <div class="wrapc__text">
-            <h2 id="wrapTitle" data-i18n="wrapTitle">Примерьте плёнку на кузов</h2>
-            <p class="lead" data-i18n="wrapLead">Бронеплёнку и матовую оклейку делают прямо при салоне. Выберите цвет:</p>
-            <div class="swatches" id="swatches" role="radiogroup" aria-label="Цвет плёнки" data-i18n-aria="wrapAria">
-              <button type="button" class="sw" role="radio" aria-checked="true" data-film="ppf" data-color="#e6eaef"><i></i><span data-i18n="fPpf">Бронеплёнка</span></button>
-              <button type="button" class="sw" role="radio" aria-checked="false" data-film="matte" data-color="#26282d"><i></i><span data-i18n="fBlack">Чёрный мат</span></button>
-              <button type="button" class="sw" role="radio" aria-checked="false" data-film="matte" data-color="#8c9197"><i></i><span data-i18n="fGrey">Серый мат</span></button>
-              <button type="button" class="sw" role="radio" aria-checked="false" data-film="gloss" data-color="#2f4d3e"><i></i><span data-i18n="fGreen">Тёмно-зелёный</span></button>
-              <button type="button" class="sw" role="radio" aria-checked="false" data-film="gloss" data-color="#5b4fc9"><i></i><span data-i18n="fViolet">Фиолетовый</span></button>
-            </div>
-            <a class="btn btn--primary wa-link" href="#" target="_blank" rel="noopener" data-wa="wrap" data-i18n="wrapSend">Узнать цену оклейки</a>
-            <p class="note" data-i18n="wrapNote">Модель для примера: цвета плёнки, сроки и цены уточняйте у менеджера.</p>
-          </div>
-        </div>
         <div class="services" id="gift">
-          <h3 class="services__title" id="giftTitle" data-i18n="giftTitle">Что ещё сделаем при салоне</h3>
+          <h2 class="services__title" id="giftTitle" data-i18n="giftTitle">Что ещё сделаем при салоне</h2>
           <ul class="rows">
-            <li><h4 data-i18n="g2">Шины и шиномонтаж</h4><p data-i18n="g2t">Подберём нужные шины и сразу поставим, шиномонтаж на месте.</p></li>
-            <li><h4 data-i18n="g3">SIM-карта и настройка</h4><p data-i18n="g3t">Ставим SIM-карту, настраиваем машину и учим ей пользоваться.</p></li>
-            <li><h4 data-i18n="g4">Сервис и зарядка</h4><p data-i18n="g4t">Ремонт электромобилей и гибридов, запчасти и аксессуары.</p></li>
+            <li><h3 data-i18n="g2">Шины и шиномонтаж</h3><p data-i18n="g2t">Подберём нужные шины и сразу поставим, шиномонтаж на месте.</p></li>
+            <li><h3 data-i18n="g3">SIM-карта и настройка</h3><p data-i18n="g3t">Ставим SIM-карту, настраиваем машину и учим ей пользоваться.</p></li>
+            <li><h3 data-i18n="g4">Сервис и зарядка</h3><p data-i18n="g4t">Ремонт электромобилей и гибридов, запчасти и аксессуары.</p></li>
           </ul>
         </div>
       </div>
     </section>
 
-    <section class="sec credit" id="credit" aria-labelledby="credTitle">
-      <div class="container">
-        <div class="credit__grid">
-        <div class="side side--end">
-          <h2 id="credTitle" data-i18n="credTitle">Посчитайте платёж до визита</h2>
-          <p class="lead" data-i18n="credLead">Взнос от 10%. Точные условия даёт банк, а мы сопровождаем до выдачи ключей.</p>
-        </div>
-          <form class="calc" id="calc" onsubmit="return false">
-            <div class="calc__row">
-              <label for="cPrice" data-i18n="cPrice">Цена авто</label>
-              <output id="cPriceOut"></output>
-              <input type="range" id="cPrice" min="5000000" max="45000000" step="10000" value="24000000">
-            </div>
-            <div class="calc__row">
-              <label for="cDown" data-i18n="cDown">Первоначальный взнос</label>
-              <output id="cDownOut"></output>
-              <input type="range" id="cDown" min="10" max="70" step="5" value="10">
-            </div>
-            <div class="calc__row">
-              <span class="calc__label" id="cTermLabel" data-i18n="cTerm">Срок</span>
-              <div class="terms" id="terms" role="radiogroup" aria-labelledby="cTermLabel"></div>
-            </div>
-            <div class="calc__result">
-              <span data-i18n="cMonthly">Платёж в месяц</span>
-              <strong id="cMonthly">0 ₸</strong>
-              <small id="cNote"></small>
-            </div>
-            <a class="btn btn--primary wa-link" href="#" target="_blank" rel="noopener" data-wa="credit" data-i18n="cSend">Отправить расчёт менеджеру</a>
-          </form>
-        </div>
-      </div>
-    </section>
 
     <section class="sec sell" id="sell" aria-labelledby="sellTitle">
       <div class="container sell__grid">
@@ -575,6 +542,114 @@
     </div>
   </footer>
 
+  <!-- Окно «Примерка» -->
+  <div class="win" id="wrap" role="dialog" aria-modal="true" aria-labelledby="wrapTitle" hidden>
+    <span class="win__wave" aria-hidden="true"></span>
+    <div class="win__in">
+      <div class="win__bar">
+        <h2 class="win__name" id="wrapTitle" data-i18n="stTitle">Примерка</h2>
+        <button type="button" class="win__x" data-wclose aria-label="Закрыть" data-i18n-aria="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="st">
+        <div class="st__stage rise">
+          <span class="st__bg st__bg--night"></span><span class="st__bg st__bg--dawn"></span><span class="st__bg st__bg--day"></span>
+          <div class="st__car" id="stCar" role="img" aria-label="Машина в выбранном цвете, её можно крутить" data-i18n-aria="stCarAria"></div>
+          <p class="st__wait" id="stWait"><span></span></p>
+          <p class="st__tag" id="stTag" aria-live="polite"></p>
+          <div class="st__tools">
+            <button type="button" class="st__tool st__tool--ic" id="stLamp" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 6c-6 0-9 2.5-9 6s3 6 9 6c1.5-3.5 1.5-8.5 0-12ZM17 8l4-1M17.5 12H22M17 16l4 1"/></svg><span data-i18n="stLamp">Фары</span></button>
+            <button type="button" class="st__tool st__tool--ic" id="stSpin" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v4.5h-4.5"/></svg><span data-i18n="stSpin">Крутить</span></button>
+            <button type="button" class="st__tool" id="stRand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="2.6"/></svg><span data-i18n="stRand">Удивить меня</span></button>
+          </div>
+        </div>
+        <div class="st__panel">
+          <div class="st__opts" id="stOpts">
+            <div class="st__g rise" style="--i:1"><span class="st__l" id="stL1" data-i18n="stColor">Цвет</span>
+              <div class="st__cols" role="radiogroup" aria-labelledby="stL1" data-key="color">
+                <button type="button" class="st__c" role="radio" data-v="#e6eaef" aria-label="Белый" data-i18n-aria="cWhite"></button>
+                <button type="button" class="st__c" role="radio" data-v="#17191c" aria-label="Чёрный" data-i18n-aria="cBlack"></button>
+                <button type="button" class="st__c" role="radio" data-v="#8c9197" aria-label="Серый" data-i18n-aria="cGrey"></button>
+                <button type="button" class="st__c" role="radio" data-v="#c2ab86" aria-label="Песочный" data-i18n-aria="cSand"></button>
+                <button type="button" class="st__c" role="radio" data-v="#a3161f" aria-label="Красный" data-i18n-aria="cRed"></button>
+                <button type="button" class="st__c" role="radio" data-v="#1f4fa8" aria-label="Синий" data-i18n-aria="cBlue"></button>
+                <button type="button" class="st__c" role="radio" data-v="#2f4d3e" aria-label="Тёмно-зелёный" data-i18n-aria="fGreen"></button>
+                <button type="button" class="st__c" role="radio" data-v="#5b4fc9" aria-label="Фиолетовый" data-i18n-aria="fViolet"></button>
+                <label class="st__c st__own" id="stOwn"><input type="color" id="stOwnIn" value="#0f8f86" aria-label="Свой цвет" data-i18n-aria="cOwn"></label>
+              </div></div>
+            <div class="st__g rise" style="--i:2"><span class="st__l" id="stL2" data-i18n="stFilm">Плёнка</span>
+              <div class="st__pills" role="radiogroup" aria-labelledby="stL2" data-key="film">
+                <button type="button" class="st__p" role="radio" data-v="gloss" data-i18n="fGloss">Глянец</button>
+                <button type="button" class="st__p" role="radio" data-v="matte" data-i18n="fMatte">Мат</button>
+                <button type="button" class="st__p" role="radio" data-v="ppf" data-i18n="fPpf">Бронеплёнка</button>
+              </div></div>
+            <div class="st__g rise" style="--i:3"><span class="st__l" id="stL3" data-i18n="stRims">Диски</span>
+              <div class="st__pills" role="radiogroup" aria-labelledby="stL3" data-key="rims">
+                <button type="button" class="st__p" role="radio" data-v="#c3c8ce" data-i18n="rSilver">Серебристые</button>
+                <button type="button" class="st__p" role="radio" data-v="#1a1c1f" data-i18n="rBlack">Чёрные</button>
+                <button type="button" class="st__p" role="radio" data-v="#b07a3c" data-i18n="rBronze">Бронзовые</button>
+              </div></div>
+            <div class="st__g rise" style="--i:4"><span class="st__l" id="stL4" data-i18n="stScene">Где стоит</span>
+              <div class="st__pills" role="radiogroup" aria-labelledby="stL4" data-key="scene">
+                <button type="button" class="st__p" role="radio" data-v="night" data-i18n="sNight">Ночь</button>
+                <button type="button" class="st__p" role="radio" data-v="dawn" data-i18n="sDawn">Рассвет</button>
+                <button type="button" class="st__p" role="radio" data-v="day" data-i18n="sDay">День</button>
+              </div></div>
+            <p class="win__note rise" style="--i:5" data-i18n="stNote">Модель для примера, это не машина из каталога. Какие плёнки и диски есть, сроки и цены скажет менеджер.</p>
+          </div>
+          <div class="st__end rise" style="--i:5">
+            <a class="btn btn--primary wa-link" href="#" target="_blank" rel="noopener" data-wa="wrap" data-i18n="stSend">Узнать цену</a>
+            <button type="button" class="win__x st__save" id="stSave" aria-label="Сохранить картинку" title="Сохранить картинку" data-i18n-aria="stSave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" stroke-linejoin="round"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Окно «Калькулятор» -->
+  <div class="win" id="credit" role="dialog" aria-modal="true" aria-labelledby="credTitle" hidden>
+    <span class="win__wave" aria-hidden="true"></span>
+    <div class="win__in">
+      <div class="win__bar">
+        <h2 class="win__name" id="credTitle" data-i18n="cwTitle">Калькулятор платежа</h2>
+        <button type="button" class="win__x" data-wclose aria-label="Закрыть" data-i18n-aria="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="cw"><div class="cw__in">
+        <div class="cw__pic">
+          <div class="cw__ring rise">
+            <svg class="ringc" viewBox="0 0 200 200" aria-hidden="true"><circle class="r0" cx="100" cy="100" r="88"/><circle class="r1" cx="100" cy="100" r="88" pathLength="100"/><circle class="r2" cx="100" cy="100" r="88" pathLength="100"/><circle class="r3" cx="100" cy="100" r="88" pathLength="100"/></svg>
+            <div class="cw__mid"><span data-i18n="cMonthly">Платёж в месяц</span><strong id="cMonthly">0 ₸</strong></div>
+          </div>
+          <ul class="cw__legend rise" style="--i:1">
+            <li><i></i><span data-i18n="lgDown">Ваш взнос</span><b id="lgDown"></b></li>
+            <li><i></i><span data-i18n="lgLoan">Сумма кредита</span><b id="lgLoan"></b></li>
+            <li><i></i><span data-i18n="lgOver">Переплата банку</span><b id="lgOver"></b></li>
+          </ul>
+        </div>
+        <div class="cw__side">
+          <p class="cw__for rise" id="cFor" hidden></p>
+          <form class="calc rise" style="--i:2" id="calc" onsubmit="return false">
+            <div class="calc__row">
+              <label for="cPrice" data-i18n="cPrice">Цена авто</label>
+              <output id="cPriceOut"></output>
+              <input type="range" id="cPrice" min="5000000" max="45000000" step="10000" value="24000000">
+            </div>
+            <div class="calc__row">
+              <label for="cDown" data-i18n="cDown">Первоначальный взнос</label>
+              <output id="cDownOut"></output>
+              <input type="range" id="cDown" min="10" max="70" step="5" value="10">
+            </div>
+            <div class="calc__row">
+              <span class="calc__label" id="cTermLabel" data-i18n="cTerm">Срок</span>
+              <div class="terms" id="terms" role="radiogroup" aria-labelledby="cTermLabel"></div>
+            </div>
+            <a class="btn btn--primary wa-link" href="#" target="_blank" rel="noopener" data-wa="credit" data-i18n="cSend">Отправить расчёт менеджеру</a>
+          </form>
+          <p class="win__note rise" style="--i:3" id="cNote"></p>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
   <div class="modal" id="modal" hidden>
     <div class="modal__back" data-close></div>
     <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -647,7 +722,7 @@
     <button type="button" class="lb__x" id="lbX" aria-label="Закрыть" data-i18n-aria="close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <script src="data.js?v=2" defer></script>
-  <script src="i18n.js?v=8" defer></script>
-  <script src="script.js?v=14" defer></script>
+  <script src="i18n.js?v=9" defer></script>
+  <script src="script.js?v=15" defer></script>
 </body>
 </html>

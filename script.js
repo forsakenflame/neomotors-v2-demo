@@ -60,7 +60,7 @@
     lang = b.dataset.lang;
     try { localStorage.setItem('nm:lang', lang); } catch (e) {}
     applyLang();
-    renderChips(); renderBrands(); renderCars(false); renderStock(); renderTerms(); calc(false); updateWa(); evCalc(); setWrap(wrapSw);
+    renderChips(); renderBrands(); renderCars(false); renderStock(); renderTerms(); calc(false); updateWa(); evCalc(); studioSync();
     if (modalCar) fillModal(modalCar, true);
     syncCmp(); fillPickBodies();
   }));
@@ -1148,9 +1148,9 @@
     if (!modalCar) return;
     const p = $('#cPrice');
     p.value = Math.min(+p.max, Math.max(+p.min, Math.round(modalCar.price / 10000) * 10000));
+    $('#cFor').textContent = modalCar.name; $('#cFor').hidden = false;
     closeModal();
-    calc(true);
-    setTimeout(() => goTo('credit'), 120);
+    openWin('credit', $('#mCalc'));
   });
 
   /* ---------- Калькулятор ---------- */
@@ -1167,21 +1167,22 @@
   const fill = (inp) => inp.style.setProperty('--p', ((inp.value - inp.min) / (inp.max - inp.min)) * 100 + '%');
   // число плавно «докручивается» до нового значения (по времени, а не по кадрам)
   const outEl = $('#cMonthly');
-  let shownPay = 0, payAnim = 0;
-  const animatePay = (to, animate) => {
+  let shownPay = 0, shownRing = [0, 0, 0], payAnim = 0;
+  const animatePay = (to, animate, ring, dur = 450) => {
     cancelAnimationFrame(payAnim);
-    if (!animate || reduced) { shownPay = to; outEl.textContent = fmt(to); return; }
-    const from = shownPay, t0 = performance.now(), dur = 450;
+    if (!animate || reduced) { shownPay = to; shownRing = ring; outEl.textContent = fmt(to); drawRing(ring); return; }
+    const from = shownPay, ring0 = shownRing, t0 = performance.now();
     const step = (now) => {
       const p = Math.min(1, (now - t0) / dur);
-      shownPay = from + (to - from) * (1 - Math.pow(1 - p, 3));
+      const k = 1 - Math.pow(1 - p, 3);
+      shownPay = from + (to - from) * k; shownRing = ring.map((v, i) => ring0[i] + (v - ring0[i]) * k); drawRing(shownRing);
       outEl.textContent = fmt(p < 1 ? Math.round(shownPay / 100) * 100 : to);
       if (p < 1) payAnim = requestAnimationFrame(step);
     };
     payAnim = requestAnimationFrame(step);
   };
   let lastCalc = {};
-  const calc = (animate) => {
+  const calc = (animate, ms) => {
     const price = +cPrice.value, pct = +cDown.value;
     const down = Math.round(price * pct / 100);
     const pay = monthly(price - down, months);
@@ -1189,52 +1190,159 @@
     $('#cDownOut').textContent = t().down(pct, fmt(down));
     $('#cNote').textContent = t().calcNote(credit.rate, fmt(price - down));
     fill(cPrice); fill(cDown);
-    animatePay(pay, animate);
+    const loan = price - down, over = Math.max(0, pay * months - loan), all = down + loan + over;
+    $('#lgDown').textContent = fmt(down); $('#lgLoan').textContent = fmt(loan); $('#lgOver').textContent = '≈ ' + fmt(Math.round(over / 1000) * 1000);
+    outEl.classList.toggle('is-long', pay >= 1e6);
+    animatePay(pay, animate, [down, loan, over].map((v) => v / all * 100), ms);
     lastCalc = { price, down, pay };
     updateWa();
   };
   cPrice.addEventListener('input', () => calc(false));
   cDown.addEventListener('input', () => calc(false));
 
-  /* ---------- Оклейка: примерка цвета плёнки на машине ---------- */
-  const wrapCar = $('#wrapCar'), sws = $$('#swatches .sw');
-  sws.forEach((b) => b.style.setProperty('--sw', b.dataset.color));
-  let wrapSw = sws[0];
-  const wrapName = () => (wrapSw ? wrapSw.querySelector('span').textContent.trim() : '');
-  let wrap3d = null;   // 3D-машина, когда загрузится
-  const setWrap = (b, user) => {
-    if (!b || !wrapCar) return;
-    wrapSw = b;
-    sws.forEach((x) => x.setAttribute('aria-checked', String(x === b)));
-    wrapCar.style.setProperty('--car', b.dataset.color);
-    wrapCar.dataset.film = b.dataset.film;
-    if (wrap3d) wrap3d.paint(b.dataset.color, b.dataset.film, reduced);
-    if (user && !reduced) { wrapCar.classList.remove('is-shine'); void wrapCar.getBoundingClientRect(); wrapCar.classList.add('is-shine'); }
-    $('#wrapLabel').textContent = wrapName();
-    updateWa();
-  };
-  sws.forEach((b) => b.addEventListener('click', () => setWrap(b, true)));
-  if ($('#swatches')) $('#swatches').addEventListener('keydown', (e) => {
-    const i = sws.indexOf(wrapSw), d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-    if (!d) return;
-    e.preventDefault(); const n = sws[(i + d + sws.length) % sws.length]; setWrap(n, true); n.focus();
-  });
-
   /* ---------- 3D-машина: библиотека грузится один раз, не вышло — остаётся рисунок ---------- */
   let car3dMod = null;
-  const load3d = () => car3dMod || (car3dMod = import('./car3d.js?v=7'));
-  const wrapView = $('#wrapView');
-  if (wrapView && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver((es) => {
-      if (!es.some((e) => e.isIntersecting)) return;
-      io.disconnect();
-      load3d().then((m) => {
-        wrap3d = m.createCar(wrapView, { color: wrapSw.dataset.color, film: wrapSw.dataset.film, yaw: 0.62, onLost: () => { wrap3d = null; } });
-        if (reduced) wrap3d.face(); else wrap3d.turnTo();
-      }).catch(() => {});
-    }, { rootMargin: '300px 0px' });
-    io.observe(wrapView);
-  }
+  const load3d = () => car3dMod || (car3dMod = import('./car3d.js?v=8'));
+
+  /* ---------- Окна на весь экран: «Примерка» (#wrap) и «Калькулятор» (#credit) ----------
+     Открываются «волной» от нажатой кнопки. Кнопка «Назад» на телефоне закрывает окно, ссылка вида …/#wrap открывает его сразу. */
+  let winOpen = null, winFrom = null, winTimer = 0;
+  const winBare = () => location.pathname + location.search;
+  const showWin = (id, from) => {
+    const w = document.getElementById(id); if (!w || winOpen === w) return;
+    if (winOpen) hideWin(true);
+    clearTimeout(winTimer); winOpen = w; winFrom = from || null;
+    const r = from && from.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+    const x = r && r.width ? Math.min(W, Math.max(0, r.left + r.width / 2)) : W / 2, y = r && r.width ? Math.min(H, Math.max(0, r.top + r.height / 2)) : H / 2;
+    const R = Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) + 4, wave = $('.win__wave', w);
+    wave.style.cssText = `left:${x - R}px;top:${y - R}px;width:${2 * R}px;height:${2 * R}px`;
+    w.hidden = false; w.classList.remove('is-done'); void w.offsetWidth; w.classList.add('is-open');
+    document.body.classList.add('is-locked');
+    $$('body > *').forEach((el) => { if (!el.classList.contains('win') && el.tagName !== 'SCRIPT') el.inert = true; });
+    $('[data-wclose]', w).focus({ preventScroll: true });
+    winTimer = setTimeout(() => w.classList.add('is-done'), reduced ? 0 : 700);   // после волны фон обычный: экран можно повернуть
+    if (id === 'wrap') studioStart(); else calcStart();
+  };
+  const hideWin = (fast) => {
+    const w = winOpen; if (!w) return;
+    clearTimeout(winTimer); winOpen = null;
+    if (id3(w)) studioStop();
+    w.classList.remove('is-done'); void w.offsetWidth; w.classList.remove('is-open');
+    document.body.classList.remove('is-locked');
+    $$('body > *').forEach((el) => { el.inert = false; });
+    if (winFrom && winFrom.isConnected) winFrom.focus({ preventScroll: true });
+    if (fast || reduced) w.hidden = true; else winTimer = setTimeout(() => { w.hidden = true; }, 640);
+  };
+  const id3 = (w) => w.id === 'wrap';
+  const openWin = (id, from) => {
+    if (winOpen) return;
+    try { history.pushState({ win: id }, '', winBare() + '#' + id); } catch (e) {}
+    showWin(id, from);
+  };
+  const closeWin = () => {
+    if (!winOpen) return;
+    if (history.state && history.state.win && !history.state.first) { history.back(); return; }
+    try { history.replaceState(null, '', winBare()); } catch (e) {}
+    hideWin();
+  };
+  addEventListener('popstate', () => { const s = history.state; if (s && s.win) showWin(s.win); else hideWin(); });
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href="#wrap"], a[href="#credit"]');
+    if (a) { e.preventDefault(); e.stopPropagation(); setMenu(false); $('#cFor').hidden = true; openWin(a.getAttribute('href').slice(1), a.offsetParent ? a : null); return; }
+    if (e.target.closest('[data-wclose]')) closeWin();
+  }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && winOpen) { e.stopPropagation(); closeWin(); } }, true);
+
+  /* ---------- Калькулятор: кольцо «взнос / кредит / переплата» ---------- */
+  const ringParts = $$('#credit .ringc circle').slice(1);
+  const drawRing = (a) => {   // a — доли от 0 до 100
+    let at = 0;
+    ringParts.forEach((c, i) => { const len = Math.max(0, a[i] - (a[i] > 1.4 ? 1 : 0)); c.setAttribute('stroke-dasharray', `${len.toFixed(2)} ${(100 - len).toFixed(2)}`); c.setAttribute('stroke-dashoffset', (-at).toFixed(2)); at += a[i]; });
+  };
+  const calcStart = () => { shownPay = 0; shownRing = [0, 0, 0]; calc(true, 1100); };
+
+  /* ---------- Примерка: 3D-машина, цвет, плёнка, диски, фон ---------- */
+  const ST_KEY = 'nm2:studio', stBase = { color: '#2f4d3e', film: 'gloss', rims: '#c3c8ce', scene: 'day' };
+  let st = { ...stBase };
+  try { const s = JSON.parse(localStorage.getItem(ST_KEY) || '{}'); Object.keys(stBase).forEach((k) => { if (typeof s[k] === 'string' && (k === 'color' ? /^#[0-9a-f]{6}$/i.test(s[k]) : $(`#stOpts [data-key="${k}"] [data-v="${s[k]}"]`))) st[k] = s[k]; }); } catch (e) {}
+  const stCar = $('#stCar'), stWait = $('#stWait'), stLamp = $('#stLamp'), stSpin = $('#stSpin'), stOwn = $('#stOwn'), stOwnIn = $('#stOwnIn');
+  const stGroups = $$('#stOpts [data-key]');
+  $$('.st__c[data-v]').forEach((b) => b.style.setProperty('--sw', b.dataset.v));
+  let st3 = null, stLoading = null, stState = '';
+  const stPick = (k) => $(`#stOpts [data-key="${k}"] [aria-checked="true"]`);
+  const stColorName = () => { const b = stPick('color'); return b ? b.getAttribute('aria-label') : `${stOwnIn.getAttribute('aria-label')} ${st.color}`; };
+  const wrapName = () => `${stColorName()}, ${(stPick('film') || {}).textContent || ''}`.trim();
+  const rimsName = () => ((stPick('rims') || {}).textContent || '').trim();
+  const stSay = (s) => { stState = s; stWait.hidden = !s; stWait.classList.toggle('is-bad', s === 'bad'); if (s) $('span', stWait).textContent = s === 'bad' ? t().stBad : t().stLoad; };
+  const studioSync = () => {
+    stGroups.forEach((g) => {
+      const all = $$('[data-v]', g); let on = null;
+      all.forEach((b) => { const y = b.dataset.v === st[g.dataset.key]; if (y) on = b; b.setAttribute('aria-checked', String(y)); b.tabIndex = y ? 0 : -1; });
+      if (!on) all[0].tabIndex = 0;
+    });
+    const own = !stPick('color'); stOwn.classList.toggle('is-on', own); if (own) stOwnIn.value = st.color;
+    $$('.st__bg').forEach((b) => b.classList.toggle('is-on', b.classList.contains('st__bg--' + st.scene)));
+    $('#stTag').textContent = wrapName(); if (stState) stSay(stState);
+    updateWa();
+  };
+  const studioSet = (o) => {
+    const was = st; st = { ...st, ...o };
+    if (st3) { if (was.color !== st.color || was.film !== st.film) st3.paint(st.color, st.film, reduced); if (was.rims !== st.rims) st3.rims(st.rims); }
+    try { localStorage.setItem(ST_KEY, JSON.stringify(st)); } catch (e) {}
+    studioSync();
+  };
+  stGroups.forEach((g) => {
+    g.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) studioSet({ [g.dataset.key]: b.dataset.v }); });
+    g.addEventListener('keydown', (e) => {
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d || !e.target.dataset.v) return;
+      const all = $$('[data-v]', g), n = all[(all.indexOf(e.target) + d + all.length) % all.length];
+      e.preventDefault(); studioSet({ [g.dataset.key]: n.dataset.v }); n.focus();
+    });
+  });
+  stOwnIn.addEventListener('input', () => studioSet({ color: stOwnIn.value }));
+  stOwnIn.addEventListener('click', () => studioSet({ color: stOwnIn.value }));
+  const stEnter = () => {   // машина въезжает справа, колёса крутятся в такт
+    if (!st3 || !winOpen) return;
+    stSpin.setAttribute('aria-pressed', 'false'); stLamp.setAttribute('aria-pressed', 'true'); st3.orbit(0); st3.lamps(true);
+    if (reduced) { st3.face(); return; }
+    st3.driveIn(1700, 7);
+    if (stCar.animate) stCar.animate([{ transform: 'translateX(112%)' }, { transform: 'none' }], { duration: 1700, easing: 'cubic-bezier(.215,.61,.355,1)' });
+  };
+  const studioStart = () => {
+    if (st3) { setTimeout(stEnter, reduced ? 0 : 420); return; }
+    if (stLoading) return;
+    stSay('load');
+    const wait = new Promise((r) => setTimeout(r, reduced ? 0 : 700));   // сначала волна, потом тяжёлая работа: чтобы не дёргалось
+    stLoading = Promise.all([load3d(), wait])
+      .then(([m]) => m.createCar(stCar, { view: 6, color: st.color, film: st.film, yaw: 0.62, onLost: () => { st3 = null; stLoading = null; stSay('bad'); } }))
+      .then((c) => { st3 = c; st3.rims(st.rims); st3.paint(st.color, st.film, true); stSay(''); stEnter(); })
+      .catch(() => { stLoading = null; stSay('bad'); });
+  };
+  const studioStop = () => { if (st3) { st3.orbit(0); stSpin.setAttribute('aria-pressed', 'false'); } };
+  const stToggle = (b) => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); return on; };
+  stLamp.addEventListener('click', () => { const on = stToggle(stLamp); if (st3) st3.lamps(on); });
+  stSpin.addEventListener('click', () => { const on = stToggle(stSpin); if (st3) st3.orbit(on ? 0.7 : 0); });
+  $('#stRand').addEventListener('click', () => {
+    const any = (k) => { const a = $$(`#stOpts [data-key="${k}"] [data-v]`).map((b) => b.dataset.v).filter((v) => v !== st[k]); return a[Math.floor(Math.random() * a.length)]; };
+    studioSet({ color: any('color'), film: any('film'), rims: any('rims'), scene: any('scene') });
+    if (st3 && !reduced && stSpin.getAttribute('aria-pressed') !== 'true') st3.whirl();
+  });
+  /* картинка на память: фон, машина и подпись */
+  $('#stSave').addEventListener('click', () => {
+    if (!st3) return;
+    const src = st3.snap(), W = 1600, H = 1000, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = W; c.height = H;
+    const sky = { night: ['#0f0b22', '#2a2058', '#171130', '#08060f'], dawn: ['#4b4a86', '#ffb27c', '#6d4a57', '#2c2130'], day: ['#eef2f6', '#fbfcfd', '#dfe3e7', '#c9ced4'] }[st.scene];
+    const grad = (y0, y1, a, b) => { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, a); q.addColorStop(1, b); g.fillStyle = q; g.fillRect(0, y0, W, y1 - y0); };
+    grad(0, 620, sky[0], sky[1]); grad(620, H, sky[2], sky[3]);
+    const k = Math.min(1.5 * W / src.width, W / src.width), w = src.width * k, h = src.height * k; g.drawImage(src, (W - w) / 2, (H - h) / 2, w, h);
+    g.fillStyle = st.scene === 'day' ? '#16181c' : '#fff'; g.font = `700 44px ${getComputedStyle(document.body).fontFamily}`; g.fillText('Neo Motors', 60, H - 96);
+    g.font = `400 30px ${getComputedStyle(document.body).fontFamily}`; g.fillText(`${wrapName()} · ${rimsName()}`, 60, H - 50);
+    c.toBlob((blob) => {
+      if (!blob) return;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'neo-motors.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+      const tag = $('#stTag'); tag.textContent = t().stSaved; setTimeout(studioSync, 1800);
+    }, 'image/png');
+  });
 
   /* ---------- Экономия на электромобиле ---------- */
   const evKm = $('#evKm'), evFuel = $('#evFuel'), evKwh = $('#evKwh');
@@ -1258,7 +1366,7 @@
   const updateWa = () => {
     $$('[data-wa="general"]').forEach((a) => { a.href = waUrl(t().waHello); });
     $$('[data-wa="order"]').forEach((a) => { a.href = waUrl(t().waOrder); });
-    $$('[data-wa="wrap"]').forEach((a) => { a.href = waUrl(t().waWrap(wrapName())); });
+    $$('[data-wa="wrap"]').forEach((a) => { a.href = waUrl(t().waWrap(wrapName(), rimsName())); });
     $$('[data-wa="credit"]').forEach((a) => {
       a.href = waUrl(t().waCredit(fmt(lastCalc.price || 0), fmt(lastCalc.down || 0), months, fmt(lastCalc.pay || 0)));
     });
@@ -1492,12 +1600,14 @@
   renderTerms();
   calc(false);
   evCalc();
-  setWrap(wrapSw);
+  studioSync();
   onScrollHeader();
   window.addEventListener('scroll', () => { onScrollHeader(); updateBar(); }, { passive: true });
   renderBrands();
   renderFavBtn();
   updateBar();
+  const winHash = /^#(wrap|credit)$/.exec(location.hash);
+  if (winHash) { try { history.replaceState({ win: winHash[1], first: true }, ''); } catch (e) {} showWin(winHash[1]); }
   syncCmp();
   openFromUrl();
 

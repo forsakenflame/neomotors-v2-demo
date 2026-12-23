@@ -388,7 +388,7 @@ let shared;
 const parts = () => shared || (shared = { body: bodyGeo(), cabin: cabinGeo(), w: wheelParts(), t: trimParts(), plate: plateMap(), side: sideMap(), front: frontMap(), rear: rearMap(), glass: glassMap(), shadow: shadowMap() });
 
 /* Создать машину в элементе host. Возвращает управление или бросает ошибку (тогда остаётся SVG). */
-export function createCar(host, { color = '#4a4f55', film = 'gloss', yaw = 0.6, onLost } = {}) {
+export function createCar(host, { color = '#4a4f55', film = 'gloss', yaw = 0.6, view = 6.2, onLost } = {}) {
   const P = parts();
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -404,6 +404,7 @@ export function createCar(host, { color = '#4a4f55', film = 'gloss', yaw = 0.6, 
   const dark = new THREE.MeshStandardMaterial({ color: 0x0c0d0f, roughness: 0.85 });
   const rubber = new THREE.MeshStandardMaterial({ color: 0xffffff, map: P.w.tyreMap, roughness: 0.78, side: THREE.DoubleSide });
   const alloy = new THREE.MeshStandardMaterial({ color: 0xc3c8ce, roughness: 0.24, metalness: 1, side: THREE.DoubleSide });
+  const rim = alloy.clone();   // диски красятся отдельно от хрома
   const steel = new THREE.MeshStandardMaterial({ color: 0x9da2a8, map: P.w.discMap, roughness: 0.42, metalness: 1, side: THREE.DoubleSide });
   const pocket = new THREE.MeshStandardMaterial({ color: 0x24272b, roughness: 0.35, metalness: 0.7, side: THREE.DoubleSide });
   const teal = new THREE.MeshStandardMaterial({ color: 0x0f8f86, roughness: 0.4, side: THREE.DoubleSide });
@@ -435,7 +436,7 @@ export function createCar(host, { color = '#4a4f55', film = 'gloss', yaw = 0.6, 
   for (const x of [WF, WR]) for (const s of [-1, 1]) {
     const st = new THREE.Group(), sp = new THREE.Group(); st.position.set(x, WY, s * 0.845);
     st.scale.set(WY / 0.375, WY / 0.375, s * 1.02);
-    sp.add(new THREE.Mesh(P.w.tyre, rubber), new THREE.Mesh(P.w.rim, alloy), new THREE.Mesh(P.w.dish, new THREE.MeshStandardMaterial({ color: 0x0b0c0e, roughness: 0.9, side: THREE.DoubleSide })), new THREE.Mesh(P.w.disc, steel), new THREE.Mesh(P.w.hub, pocket), new THREE.Mesh(P.w.back, pocket), new THREE.Mesh(P.w.spokes, alloy), new THREE.Mesh(P.w.nuts, alloy));
+    sp.add(new THREE.Mesh(P.w.tyre, rubber), new THREE.Mesh(P.w.rim, rim), new THREE.Mesh(P.w.dish, new THREE.MeshStandardMaterial({ color: 0x0b0c0e, roughness: 0.9, side: THREE.DoubleSide })), new THREE.Mesh(P.w.disc, steel), new THREE.Mesh(P.w.hub, pocket), new THREE.Mesh(P.w.back, pocket), new THREE.Mesh(P.w.spokes, rim), new THREE.Mesh(P.w.nuts, alloy));
     const cal = new THREE.Mesh(P.w.cal, teal); cal.position.z = -0.012; st.add(sp, cal);
     car.add(st); spins.push(sp); if (x === WF) steers.push(st);
   }
@@ -443,7 +444,7 @@ export function createCar(host, { color = '#4a4f55', film = 'gloss', yaw = 0.6, 
   sh.rotation.x = -Math.PI / 2; sh.position.y = 0.002; car.add(sh);
 
   /* состояние и кадры: рисуем только когда что-то меняется */
-  let cur = 0, aim = yaw, spin = 0, anim = null, raf = 0, last = 0, dead = false, drag = null, vel = 0;
+  let orb = 0, cur = 0, aim = yaw, spin = 0, anim = null, raf = 0, last = 0, dead = false, drag = null, vel = 0;
   const from = new THREE.Color(), to = new THREE.Color(color); let mTo = uni.uMatte.value, mFrom = mTo, cT = 1, cT0 = 0;
   const syncMirror = () => { mPaint.color.copy(uni.uPaint.value); const m = uni.uMatte.value; mPaint.roughness = mix(0.38, 0.62, m); mPaint.metalness = mix(0.4, 0.12, Math.max(m, smooth(0.15, 0.7, uni.uPaint.value.g))); mPaint.clearcoat = 1 - m; };
   let leanK = 0, leanS = 0; // уезд вслед за прокруткой (телефон): добавляется поверх остальных движений
@@ -458,8 +459,8 @@ export function createCar(host, { color = '#4a4f55', film = 'gloss', yaw = 0.6, 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
     cam.aspect = w / h;
-    // по ширине в кадр всегда помещается 6,2 м
-    const D = 17; cam.fov = 2 * Math.atan(6.2 / 2 / D / cam.aspect) * 180 / Math.PI;
+    // по ширине в кадр всегда помещается view метров
+    const D = 17; cam.fov = 2 * Math.atan(view / 2 / D / cam.aspect) * 180 / Math.PI;
     cam.position.set(0, 2.55, D); cam.lookAt(0, 0.8, 0); cam.updateProjectionMatrix();
     draw();
   };
@@ -468,6 +469,7 @@ export function createCar(host, { color = '#4a4f55', film = 'gloss', yaw = 0.6, 
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
     let busy = false;
     if (anim) { const t = clamp((now - anim.t0) / anim.ms); anim.step(t); if (t < 1) busy = true; else anim = null; }
+    if (orb && !drag && !anim) { cur += orb * dt; busy = true; }
     if (!drag && Math.abs(vel) > 0.02) { cur += vel * dt; vel *= Math.exp(-4 * dt); busy = true; }
     if (cT < 1) { cT = clamp((now - cT0) / 450); const k = inOut(cT); uni.uPaint.value.lerpColors(from, to, k); uni.uMatte.value = mix(mFrom, mTo, k); syncMirror(); busy = true; }
     draw();
@@ -511,6 +513,12 @@ export function createCar(host, { color = '#4a4f55', film = 'gloss', yaw = 0.6, 
     // k — насколько машина повернулась боком (0…1), metres — сколько проехала; без своей анимации, кадр в кадр с прокруткой
     follow(k, metres) { cur = Math.atan2(Math.sin(cur), Math.cos(cur)); leanK = k; leanS = metres / WY; if (!raf && !dead) draw(); },
     turnTo(a = aim, ms = 1400) { const c0 = cur; run(ms, (t) => { cur = mix(c0, a, inOut(t)); }); },
+    // для окна «Примерка»: диски, фары, медленное вращение, оборот вокруг себя, снимок
+    rims(hex) { rim.color.set(hex); if (!raf && !dead) draw(); },
+    lamps(on) { uni.uLights.value = on ? 1 : 0.06; if (!raf && !dead) draw(); },
+    orbit(v) { orb = v; if (v) { last = performance.now(); wake(); } },
+    whirl(ms = 1500) { cur = Math.atan2(Math.sin(cur), Math.cos(cur)); const c0 = cur; run(ms, (t) => { cur = mix(c0, aim + Math.PI * 2, inOut(t)); }); },
+    snap() { draw(); return el; },
     paint(hex, f, instant) {
       from.copy(uni.uPaint.value); mFrom = uni.uMatte.value; to.set(hex); mTo = f === 'matte' ? 1 : 0; cT = 0;
       if (instant) { cT = 1; uni.uPaint.value.copy(to); uni.uMatte.value = mTo; syncMirror(); draw(); } else { last = cT0 = performance.now(); wake(); }
